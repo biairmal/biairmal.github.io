@@ -808,7 +808,7 @@ let scrollY0=0,parY=0,activeEl=scEls[0],hoverG=0;
 const topfade=document.getElementById('topfade');
 // mobile: the drawing sits in the top third of the screen; fade it while a heading block or story card crosses that band
 let textOver=0;
-function dimForText(vh){textOver=0;if(mobile)document.querySelectorAll('.bp section > .col,.bp .story .card,.bp .ai2 > div,.bp .work-cta').forEach(c=>{const b=c.getBoundingClientRect();
+function dimForText(vh){textOver=0;if(mobile)document.querySelectorAll('.bp section > .col,.bp .stat,.bp .rows .row,.bp .story .card,.bp .ai2 > div,.bp .work-cta,.bp .step,.bp .ms,.bp .sg').forEach(c=>{const b=c.getBoundingClientRect();
     textOver=Math.max(textOver,Math.min(1,Math.max(0,Math.min(vh*.36-b.top,b.bottom-vh*.08)/(vh*.1))));});
   U.uDim.value=mobile?.7-.6*textOver:1;}
 const ai2First=document.querySelector('.ai2');
