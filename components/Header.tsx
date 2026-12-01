@@ -109,7 +109,7 @@ const MobileMenu = ({ onClose }: { onClose: () => void }) => {
         </div>
         <div className={`relative mt-auto flex flex-col gap-[18px] px-7 [animation-delay:0.36s] ${rise}`}>
           <Link
-            href="/#contacts"
+            href="/v1#contacts"
             onClick={onClose}
             className="flex h-[52px] items-center justify-center border border-foreground/20 text-[15px] font-medium transition-colors active:bg-foreground active:text-background"
           >
@@ -185,7 +185,7 @@ const Header = () => {
           ))}
           <ThemeToggle />
           <Link
-            href="/#contacts"
+            href="/v1#contacts"
             className="ml-4 inline-flex h-11 items-center border border-foreground/20 px-5 text-sm transition-colors hover:border-foreground hover:bg-foreground hover:text-background"
           >
             Let&apos;s talk

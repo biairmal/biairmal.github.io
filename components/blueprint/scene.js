@@ -9,20 +9,15 @@ export function startBlueprint(root) {
 const ac=new AbortController(),{signal}=ac;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const SCENES={
-  earth:{sec:0},
-  glasses:{sec:1},
-  plates:{sec:3},
-  engine:{sec:2,dim:'12 BILLERS · 1 ENGINE'},
-  hourglass:{sec:2,dim:'3 RELEASES · 0 SPILL'},
-  events:{sec:2,dim:'CORE → LAYER → 3 APPS'},
-  bank:{sec:2,dim:'.NET MICROSERVICES · BILLER AGGREGATOR'},
-  soleui:{sec:2,dim:'TOKENS → REACT + BLAZOR'},
-  travel:{sec:2,dim:'REQUEST → APPROVAL → FLIGHT'},
-  contest:{sec:2,dim:'17 COMPETITIONS · 1 PLATFORM'},
-  rings:{sec:4},
-  network:{sec:5},
-  sat:{sec:6}
+// dimension line shown in the Work frame for each case-study drawing
+const SCENE_DIM={
+  engine:'12 BILLERS · 1 ENGINE',
+  hourglass:'3 RELEASES · 0 SPILL',
+  events:'CORE → LAYER → 3 APPS',
+  bank:'.NET MICROSERVICES · BILLER AGGREGATOR',
+  soleui:'TOKENS → REACT + BLAZOR',
+  travel:'REQUEST → APPROVAL → FLIGHT',
+  contest:'17 COMPETITIONS · 1 PLATFORM'
 };
 
 /* ---------- reveal & split ---------- */
@@ -49,6 +44,9 @@ const revealPast=()=>pend.forEach(el=>{if(el.getBoundingClientRect().bottom<0)re
 
 /* ---------- three ---------- */
 const canvas=document.getElementById('gl');
+// section order comes from the markup (content.ts SECTIONS); a drawing belongs to the section its data-scene sits in
+const SEC_IDS=[...root.querySelectorAll('main > section')].map(s=>s.id);
+const secOf=k=>SEC_IDS.indexOf(root.querySelector('[data-scene="'+k+'"]')?.closest('section')?.id);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
 renderer.setClearColor(0x040506,1);
 const scene=new THREE.Scene();
@@ -754,13 +752,13 @@ function goScene(k){if(k===cur||!BUILD[k])return;
   else{P0.set(P1);M0.set(M1);}
   const s=shape(k);aP1.array=s.p;aM1.array=s.m;aP0.needsUpdate=aP1.needsUpdate=aM0.needsUpdate=aM1.needsUpdate=true;
   U.uT.value=0;cur=k;fullUp=true;linesTo(k);ovTo(k);if(k==='plates'){KPL.k=0;OVU.uW.value=0;}
-  const S=SCENES[k];if(S.dim)fdim.textContent=S.dim;
+  const S={sec:secOf(k)};if(SCENE_DIM[k])fdim.textContent=SCENE_DIM[k];
   scanEl.classList.remove('go');void scanEl.offsetWidth;if(!reduce)scanEl.classList.add('go');
   ticks.forEach((t,i)=>t.classList.toggle('on',i===S.sec));
   document.querySelectorAll('#sideList a').forEach((a,i)=>a.classList.toggle('on',i===S.sec));
-  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+['home','what','work','how','experience','skills','contact'][S.sec]));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+SEC_IDS[S.sec]));
   const pl=place(k);rot.y=wrapNear(rot.y,pl.ry);}
-const ticksEl=document.getElementById('ticks');ticksEl.innerHTML='<span></span>'.repeat(7);const ticks=[...ticksEl.children];ticks[0].classList.add('on');
+const ticksEl=document.getElementById('ticks');ticksEl.innerHTML='<span></span>'.repeat(SEC_IDS.length);const ticks=[...ticksEl.children];ticks[0].classList.add('on');
 const wrapNear=(a,t)=>{while(a-t>Math.PI)a-=TAU;while(t-a>Math.PI)a+=TAU;return a;};
 function place(k){const p=PL[k],m=PLM[k]||{};const asp=W/H,halfW=halfH*asp;
   // mobile: the drawing lives in the top third, the 32vh stage above each section's text

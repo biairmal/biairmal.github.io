@@ -1,21 +1,17 @@
 import type { Metadata } from "next";
-import { Archivo, IBM_Plex_Mono } from "next/font/google";
-import Blueprint from "@/components/blueprint/Blueprint";
+import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Bandana Abdillah · Blueprint",
-  description: "Blueprint: one particle cloud redrawn as a technical drawing for every section of biairmal.github.io.",
-  robots: { index: false },
-};
+export const metadata: Metadata = { title: "Moved to the home page", robots: { index: false } };
 
-const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" });
-const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono" });
-
-// The "Blueprint" concept (design/blueprint/CONCEPT.md), with its own header and footer, outside the (site) layout.
-export default function BlueprintPage() {
+// /blueprint became the home page. The site is a static export (GitHub Pages), so there is no server redirect;
+// a meta refresh forwards old links instead.
+export default function BlueprintMoved() {
   return (
-    <div className={`${archivo.variable} ${plexMono.variable}`}>
-      <Blueprint />
-    </div>
+    <>
+      <meta httpEquiv="refresh" content="0; url=/" />
+      <p style={{ padding: 24 }}>
+        This page moved to the <Link href="/">home page</Link>.
+      </p>
+    </>
   );
 }

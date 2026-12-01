@@ -4,14 +4,14 @@ import { useSyncExternalStore } from "react";
 // Pieces shared by the Header and Footer.
 
 export const NAV = [
-  { href: "/", label: "Home", kanji: "一" },
-  { href: "/#contacts", label: "Contacts", kanji: "二" },
+  { href: "/v1", label: "Home", kanji: "一" },
+  { href: "/v1#contacts", label: "Contacts", kanji: "二" },
   { href: "/blogs", label: "Blogs", kanji: "三" },
 ];
 
 // 侍 | biairmal▌ (the terminal cursor blinks)
 export const Logo = () => (
-  <Link href="/" aria-label="biairmal, home" className="flex items-center gap-2.5 text-foreground md:gap-3.5">
+  <Link href="/v1" aria-label="biairmal, home" className="flex items-center gap-2.5 text-foreground md:gap-3.5">
     <span lang="ja" aria-hidden="true" className="font-jp text-xl leading-none font-semibold md:text-2xl">
       侍
     </span>
