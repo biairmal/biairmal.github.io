@@ -1,31 +1,21 @@
-import Hero from "@/components/Hero";
-import { About, Approach, Contact, Toolkit, Work } from "@/components/HomeSections";
+import type { Metadata } from "next";
+import { Archivo, IBM_Plex_Mono } from "next/font/google";
+import Blueprint from "@/components/blueprint/Blueprint";
 
-const careerStartDate = new Date(2022, 9, 1);
+export const metadata: Metadata = {
+  title: "Bandana Abdillah · Software engineer",
+  description:
+    "Bandana Irmal Abdillah, software engineer in Jakarta. Software that moves money and keeps data right: banking, payments and education. Open to full-time roles and freelance.",
+};
 
-function getAge(date: Date) {
-  const today = new Date();
-  let age = today.getFullYear() - date.getFullYear();
-  const m = today.getMonth() - date.getMonth();
-  if (m < 0 || (m === 0 && today.getDate() < date.getDate())) {
-    age--;
-  }
-  return age;
-}
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo" });
+const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono" });
 
-export default function Home() {
-  const years = getAge(careerStartDate);
-
+// The home page brings its own header and footer, so it sits outside the (site) layout. The previous home is /v1.
+export default function HomePage() {
   return (
-    <div className="font-sans">
-      <Hero years={years} />
-      {/* Quiet stretch: only the background moves while the samurai blows away and the moon wanes. */}
-      <div aria-hidden="true" className="h-[max(560px,calc(100lvh-280px))] xl:h-[max(640px,calc(100lvh-260px))]" />
-      <About years={years} />
-      <Approach />
-      <Work />
-      <Toolkit />
-      <Contact />
+    <div className={`${archivo.variable} ${plexMono.variable}`}>
+      <Blueprint />
     </div>
   );
 }
