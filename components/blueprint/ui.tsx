@@ -34,19 +34,17 @@ export function ExternalLink({ href, children }: { href: string; children: React
   );
 }
 
-/** "02 Selected work" over the section heading. `accent` is the emphasised words, set in blue; `tail` follows them. */
+/** "02 Selected work" over the section heading. `accent` is the emphasised words (with the closing period), set in blue. */
 export function SectionHead({
   id,
   title,
   accent,
-  tail,
   lead,
   children,
 }: {
   id: SectionId;
   title: string;
   accent: string;
-  tail?: string;
   lead?: string;
   children?: ReactNode;
 }) {
@@ -59,7 +57,6 @@ export function SectionHead({
       </div>
       <h2 className="sp">
         {title} <span className="acc">{accent}</span>
-        {tail}
       </h2>
       {lead && <p className="lead fd">{lead}</p>}
       {children}

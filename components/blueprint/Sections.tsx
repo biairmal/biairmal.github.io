@@ -45,8 +45,7 @@ export function WhatIDo() {
       <SectionHead
         id="what"
         title={"You see the app. I build it,"}
-        accent="inside and out"
-        tail="."
+        accent="inside and out."
         lead="The apps people use every day, and the systems behind them that move the money, check the rules and keep the data right. For banks, payments and education."
       />
       <div className="stats">
