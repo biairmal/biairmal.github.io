@@ -39,6 +39,8 @@ const pend=new Set();
 const reveal=el=>{el.classList.add('in');el.querySelectorAll('[data-count]').forEach(countUp);if(el.dataset.count)countUp(el);io.unobserve(el);pend.delete(el);};
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)reveal(e.target);}),{threshold:.15,rootMargin:'0px 0px -8% 0px'});
 document.querySelectorAll('.sp,.fd').forEach(el=>{pend.add(el);io.observe(el);});
+// the hero is the first screen: show it on load (its own --d delays stagger it), even where a short phone puts the buttons at the fold
+root.querySelectorAll('#home .sp,#home .fd').forEach(reveal);
 // a fast jump (anchor link, fling) can skip an element without it ever intersecting; reveal whatever is already above the viewport
 const revealPast=()=>pend.forEach(el=>{if(el.getBoundingClientRect().bottom<0)reveal(el);});
 

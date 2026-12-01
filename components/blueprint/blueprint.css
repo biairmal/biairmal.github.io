@@ -268,7 +268,7 @@ body:has(.bp){margin:0;background:var(--bg);overflow-x:clip}
   .bp .sg{grid-template-columns:minmax(0,1fr)}
   .bp .step{grid-template-columns:minmax(0,1fr);gap:8px}
   .bp .row{grid-template-columns:minmax(0,1fr)}
-  .bp #home{padding-top:46vh;justify-content:flex-end}
+  .bp #home{padding-top:40vh;justify-content:flex-end}
   .bp #what,.bp #how,.bp #experience,.bp #skills,.bp #contact{padding-top:32vh}
   .bp .story .fig{flex-wrap:wrap}
   
