@@ -1,504 +1,34 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bandana Abdillah · Blueprint</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-/*
-VOICE   calm engineer, short punchy lines, numbers as proof
-IDEA    a technical blueprint drawn in particles: Earth, a lens, layers, a satellite
-PICTURE one particle cloud that re-forms per section, glowing accent where it matters
-COLOUR  near-black ground, cold white particles, one glowing accent (blue by default)
-TYPE    Archivo extra bold, slightly expanded, tight; Plex Mono for drawing notes only
-*/
-:root{--bg:#040506;--ink:#eceef0;--mute:#8b9197;--dim:#5b6167;--line:rgba(255,255,255,.09);--acc:#4d8dff;--accs:77,141,255;
-  --disp:"Archivo",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:70px;background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--disp);font-stretch:100%;overflow-x:clip;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
-::selection{background:var(--acc);color:#000}
-/* top fade: blurs and dims what scrolls under the nav */
-.topfade{position:fixed;top:0;left:0;right:0;height:132px;z-index:19;pointer-events:none;opacity:0;transition:opacity .5s ease;
-  background:linear-gradient(180deg,rgba(4,5,6,.92) 0%,rgba(4,5,6,.7) 45%,rgba(4,5,6,0) 100%);
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);-webkit-mask:linear-gradient(180deg,#000 45%,transparent);mask:linear-gradient(180deg,#000 45%,transparent)}
-.topfade.on{opacity:1}
-#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
-.grid{position:fixed;inset:0;z-index:0;pointer-events:none;
-  background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
-  background-size:88px 88px;-webkit-mask:radial-gradient(ellipse at 60% 45%,#000 10%,transparent 75%);mask:radial-gradient(ellipse at 60% 45%,#000 10%,transparent 75%)}
-.vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.55))}
+// /blueprint · "Blueprint" (concept: design/blueprint/CONCEPT.md). One particle cloud of ~40k points (17k on phones)
+// re-forms into a technical drawing for each section, over a faint line layer. Ported from the concept page as is:
+// it drives the markup in Blueprint.tsx by id and class, so keep those in sync.
+import * as THREE from "three";
+import { LAND_B64, GLS_B64, COAST_B64, GED_B64, LENS } from "./data";
+import { SKILLS } from "./skills";
 
-/* HUD: drawing frame */
-.hud{position:fixed;inset:14px;z-index:3;pointer-events:none;font:500 11px/1 var(--mono);color:var(--dim);letter-spacing:.06em}
-.hud i{position:absolute;width:14px;height:14px;border-color:rgba(255,255,255,.28);border-style:solid;border-width:0}
-.hud i:nth-child(1){top:0;left:0;border-top-width:1px;border-left-width:1px}
-.hud i:nth-child(2){top:0;right:0;border-top-width:1px;border-right-width:1px}
-.hud i:nth-child(3){bottom:0;left:0;border-bottom-width:1px;border-left-width:1px}
-.hud i:nth-child(4){bottom:0;right:0;border-bottom-width:1px;border-right-width:1px}
-.hud .cap{position:absolute;left:26px;bottom:6px;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .5s}
-.hud .cap b{color:var(--acc);font-weight:500;margin-right:10px}
-.hud .ticks{position:absolute;right:-2px;top:50%;transform:translateY(-50%);display:grid;gap:9px}
-.hud .ticks span{display:block;width:10px;height:1px;background:rgba(255,255,255,.25);margin-left:auto;transition:width .5s,background .5s}
-.hud .ticks span.on{width:22px;background:var(--acc);box-shadow:0 0 8px var(--acc)}
-.scan{position:fixed;left:0;right:0;top:0;height:1px;z-index:2;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,rgba(var(--accs),.9),transparent);box-shadow:0 0 18px rgba(var(--accs),.7)}
-.scan.go{animation:scan 1.3s cubic-bezier(.5,0,.3,1)}
-@keyframes scan{0%{opacity:0;transform:translateY(0)}10%{opacity:.9}90%{opacity:.6}100%{opacity:0;transform:translateY(100vh)}}
-
-/* header */
-header{position:fixed;top:14px;left:14px;right:14px;z-index:20;transition:top .4s;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 22px}
-.brand{font-weight:800;font-stretch:112%;letter-spacing:-.01em;font-size:16px;text-transform:lowercase;display:flex;gap:10px;align-items:center}
-.brand .dot{width:7px;height:7px;background:var(--acc);box-shadow:0 0 10px var(--acc),0 0 22px var(--acc)}
-nav.top{display:flex;gap:26px;font-size:14px;color:var(--mute)}
-nav.top a{transition:color .25s}nav.top a:hover,nav.top a.on{color:var(--ink)}
-.btn{display:inline-flex;align-items:center;gap:12px;height:48px;padding:0 20px;font-weight:700;font-size:15px;border:1px solid rgba(255,255,255,.22);transition:background .25s,color .25s,border-color .25s,box-shadow .25s;white-space:nowrap}
-.btn:hover{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset,0 0 24px rgba(var(--accs),.35)}
-.btn.solid{background:var(--ink);color:#000;border-color:var(--ink)}
-.btn.solid:hover{background:var(--acc);border-color:var(--acc);color:#000;box-shadow:0 0 28px rgba(var(--accs),.6)}
-.btn:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-header .btn{height:40px;font-size:14px}
-.burger{display:none;width:44px;height:44px;border:1px solid rgba(255,255,255,.22);position:relative}
-.burger span{position:absolute;left:12px;right:12px;height:1.5px;background:var(--ink);transition:transform .3s}
-.burger span:nth-child(1){top:17px}.burger span:nth-child(2){top:25px}
-/* side menu */
-.side{position:fixed;inset:0;z-index:40;pointer-events:none}
-.side .bk{position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;transition:opacity .4s}
-.side .pn{position:absolute;top:0;right:0;bottom:0;width:min(380px,88vw);background:#08090b;border-left:1px solid var(--line);transform:translateX(100%);transition:transform .5s cubic-bezier(.2,.8,.2,1);padding:24px 26px;display:flex;flex-direction:column}
-.side.open{pointer-events:auto}.side.open .bk{opacity:1}.side.open .pn{transform:none}
-.side .pn .x{align-self:flex-end;width:44px;height:44px;border:1px solid rgba(255,255,255,.22);font-size:22px}
-.side ol{list-style:none;margin:28px 0 0;padding:0;display:grid}
-.side li a{display:flex;align-items:baseline;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);font-size:22px;font-weight:800;font-stretch:110%;letter-spacing:-.02em;color:var(--mute)}
-.side li a small{font:500 11px var(--mono);color:var(--dim)}
-.side li a.on{color:var(--ink)}.side li a.on small{color:var(--acc)}
-.side .foot{margin-top:auto;display:grid;gap:14px;font-size:14px;color:var(--mute)}
-
-/* sections */
-main{position:relative;z-index:5}
-section{position:relative;padding:20vh max(6vw,22px) 14vh}
-.col{max-width:min(720px,52vw)}
-.lbl{font:500 12px/1.4 var(--mono);color:var(--mute);letter-spacing:.04em;display:flex;gap:12px;align-items:center;margin-bottom:26px}
-.lbl b{color:var(--acc);font-weight:500}
-.lbl:before{content:"";width:22px;height:1px;background:rgba(255,255,255,.35)}
-h1,h2,h3{font-weight:800;font-stretch:112%;letter-spacing:-.035em;line-height:.92;margin:0}
-h1{font-size:clamp(44px,7.6vw,140px)}
-h2{font-size:clamp(36px,5.2vw,92px);text-wrap:balance}
-h3{font-size:clamp(22px,2vw,32px);letter-spacing:-.025em;line-height:1}
-.lead{font-size:clamp(18px,1.6vw,22px);line-height:1.45;color:#c5c9cd;max-width:34em;margin:30px 0 0}
-p{margin:0}
-.mute{color:var(--mute)}
-.acc{color:var(--acc);text-shadow:0 0 18px rgba(var(--accs),.55)}
-.ghost{position:absolute;top:10vh;left:max(4vw,14px);font-weight:900;font-stretch:125%;font-size:clamp(110px,17vw,300px);line-height:.8;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.06);pointer-events:none;z-index:-1;letter-spacing:-.05em}
-
-/* entrance */
-.sp .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
-.sp .wi{display:inline-block;transform:translateY(105%);transition:transform 1s cubic-bezier(.16,.84,.24,1);transition-delay:var(--d,0s)}
-.sp.in .wi{transform:none}
-.fd{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform 1s cubic-bezier(.16,.84,.24,1);transition-delay:var(--d,0s)}
-.fd.in{opacity:1;transform:none}
-
-/* hero */
-#home{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding-top:16vh;padding-bottom:9vh}
-#home h1 .acc{display:inline-block}
-.hero-sub{display:flex;flex-wrap:wrap;gap:28px 48px;align-items:flex-end;margin-top:38px}
-.hero-sub p{font-size:clamp(18px,1.6vw,22px);max-width:25em;color:#c5c9cd}
-.btns{display:flex;gap:12px;flex-wrap:wrap}
-.meta{display:flex;flex-wrap:wrap;gap:8px 34px;margin-top:7vh;font:500 12px/1.4 var(--mono);color:var(--dim)}
-.meta span b{color:var(--mute);font-weight:500}
-.live:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc);margin-right:8px;vertical-align:1px}
-
-/* tags projected from 3D */
-#tags{position:fixed;inset:0;z-index:4;pointer-events:none}
-.tag{position:absolute;left:0;top:0;width:0;height:0;opacity:0;transition:opacity .45s;--lx:46px;--ly:42px;--lh:20px}
-.tag .dot{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border:1.5px solid #fff;border-radius:50%;background:#040506;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
-.tag .dot:after{content:"";position:absolute;inset:3px;border-radius:50%;background:#fff;transform:scale(0);transition:transform .3s}
-.tag svg{position:absolute;left:0;top:0;overflow:visible;width:1px;height:1px}
-.tag polyline{fill:none;stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke}
-.tag .bx{position:absolute;left:calc(var(--lx) + var(--lh));top:calc(-1 * var(--ly));transform:translateY(-50%);display:grid;justify-items:start;gap:3px;width:max-content}
-.tag .bx span{display:flex;gap:7px;align-items:center;font:500 11px/1 var(--mono);color:var(--ink);padding:6px 9px;border:1px solid rgba(255,255,255,.18);background:rgba(4,5,6,.75);white-space:nowrap}
-.tag .bx span:before{content:"";width:5px;height:5px;background:var(--acc);box-shadow:0 0 8px var(--acc)}
-.tag.l .bx{left:auto;right:calc(var(--lx) + var(--lh));justify-items:end}
-.tag.hi .dot{border-color:var(--acc);box-shadow:0 0 10px var(--acc),0 0 22px rgba(var(--accs),.6)}
-.tag.hi .dot:after{background:var(--acc);transform:scale(1)}
-.tag.hi polyline{stroke:var(--acc);filter:drop-shadow(0 0 4px var(--acc))}
-.tag.hi .bx span{border-color:var(--acc);color:#fff}
-@media (max-width:900px){.tag{--lx:24px;--lh:12px}.tag .bx span{font-size:10px;padding:5px 7px}.tag .dot{width:9px;height:9px;left:-4.5px;top:-4.5px}}
-
-/* what */
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:9vh;border-top:1px solid var(--line);max-width:1100px}
-.stat{padding:22px 18px 0 0}
-.stat .n{font-weight:800;font-stretch:112%;font-size:clamp(34px,3.6vw,58px);letter-spacing:-.04em;line-height:1}
-.stat .n small{font-size:.45em;letter-spacing:-.01em;margin-left:4px;color:var(--mute)}
-.stat p{font-size:14px;color:var(--mute);margin-top:8px;max-width:14em}
-.rows{margin-top:10vh;max-width:min(760px,54vw);border-top:1px solid var(--line)}
-.row{display:grid;grid-template-columns:60px minmax(0,1fr);gap:8px 18px;padding:26px 0;border-bottom:1px solid var(--line)}
-.row .k{font:500 12px var(--mono);color:var(--acc);padding-top:8px}
-.row p{color:#b9bec3;margin-top:10px;max-width:36em}
-.row .st{font:400 12px/1.5 var(--mono);color:var(--dim);margin-top:12px}
-
-/* how */
-.steps{margin-top:10vh;display:grid;gap:0;max-width:min(760px,54vw)}
-.step{display:grid;grid-template-columns:88px minmax(0,1fr);gap:18px;padding:30px 0;border-top:1px solid var(--line);transition:border-color .5s}
-.step .k{font:500 12px/1.5 var(--mono);color:var(--dim);transition:color .5s}
-.step h3{transition:color .5s}
-.step p{color:#b0b5ba;margin-top:12px;max-width:34em}
-.step .q{color:var(--ink);font-weight:600;margin-top:12px}
-.step.on{border-top-color:rgba(var(--accs),.7)}.step.on .k{color:var(--acc)}
-.ai{margin-top:14vh;max-width:min(900px,60vw)}
-.ai .big{font-weight:800;font-stretch:112%;letter-spacing:-.035em;line-height:.95;font-size:clamp(32px,4vw,64px)}
-.ai .big .m{color:var(--dim)}
-.ai .two{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:40px}
-.ai .two h4{margin:0 0 8px;font-size:16px;font-weight:700}
-.ai .two p{color:#b0b5ba;font-size:16px}
-
-/* work */
-.work-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4vw;margin-top:8vh}
-.story{min-height:110vh;padding:6vh 0}
-.also{padding:8vh 0 30vh}.also .who{font:500 12px/1.5 var(--mono);color:var(--mute);margin-bottom:10px}
-.ai2{display:grid;grid-template-columns:48px 1fr;gap:12px;padding:22px 0 26vh;border-top:1px solid var(--line);transition:border-color .4s}
-.ai2:last-child{padding-bottom:22px}.ai2 .k{font:500 12px var(--mono);color:var(--dim);padding-top:6px;transition:color .4s}
-.ai2 b{display:block;font-size:clamp(20px,1.7vw,26px);font-weight:800;font-stretch:108%;letter-spacing:-.02em;line-height:1.15;color:var(--mute);transition:color .4s}
-.ai2 p{color:var(--dim);font-size:15px;margin-top:8px;max-width:30em;transition:color .4s}
-.ai2.on{border-color:var(--acc)}.ai2.on .k{color:var(--acc)}.ai2.on b{color:var(--ink)}.ai2.on p{color:#b0b5ba}
-.story .who{font:500 12px/1.5 var(--mono);color:var(--mute)}
-.story h3{font-size:clamp(28px,2.9vw,46px);margin-top:18px}
-.story .fig{display:flex;align-items:baseline;gap:14px;margin-top:30px}
-.story .fig .n{font-weight:900;font-stretch:118%;font-size:clamp(56px,6.2vw,108px);letter-spacing:-.05em;line-height:.85}
-.story .fig .u{font:500 12px/1.4 var(--mono);color:var(--mute);max-width:12em}
-.story .sm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px;border-top:1px solid var(--line);padding-top:18px}
-.story .sm b{display:block;font-size:22px;font-weight:800;font-stretch:110%;letter-spacing:-.02em}
-.story .sm span{font-size:13px;color:var(--mute)}
-.story .txt{margin-top:28px;display:grid;gap:14px;max-width:34em;color:#b9bec3}
-.story .txt b{color:var(--ink);font-weight:700}
-.story .eng{font:400 12px/1.6 var(--mono);color:var(--dim);margin-top:22px;max-width:40em}
-.frame{position:sticky;top:13vh;height:74vh;pointer-events:none}
-.frame i{position:absolute;width:16px;height:16px;border:0 solid rgba(255,255,255,.35)}
-.frame i:nth-of-type(1){top:0;left:0;border-width:1px 0 0 1px}.frame i:nth-of-type(2){top:0;right:0;border-width:1px 1px 0 0}
-.frame i:nth-of-type(3){bottom:0;left:0;border-width:0 0 1px 1px}.frame i:nth-of-type(4){bottom:0;right:0;border-width:0 1px 1px 0}
-.frame .dim{position:absolute;top:-24px;left:0;right:0;display:flex;align-items:center;gap:14px;font:500 12px var(--mono);letter-spacing:.08em;color:#d4d8dc}
-.frame .dim:before,.frame .dim:after{content:"";flex:1;height:1px;background:rgba(var(--accs),.45)}
-.frame .fc{position:absolute;bottom:-26px;left:0;font:500 11px var(--mono);color:var(--mute)}
-.frame .fc b{color:var(--acc);font-weight:500;margin-right:8px}
-.more{margin-top:6vh;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4vw;max-width:1200px}
-.more div{padding:22px 0;border-top:1px solid var(--line)}
-.more b{font-size:19px;font-weight:800;font-stretch:108%;letter-spacing:-.015em}
-.more p{color:var(--mute);font-size:15px;margin-top:6px}
-
-/* experience */
-.tl{margin-top:9vh;max-width:min(720px,52vw);position:relative}
-.tl:before{content:"";position:absolute;left:5px;top:10px;bottom:10px;width:1px;background:var(--line)}
-.ms{position:relative;padding:0 0 46px 40px}
-.ms:before{content:"";position:absolute;left:0;top:7px;width:11px;height:11px;border:1px solid rgba(255,255,255,.35);background:var(--bg);transition:all .4s}
-.ms.on:before{background:var(--acc);border-color:var(--acc);box-shadow:0 0 12px var(--acc),0 0 26px var(--acc)}
-.ms .when{font:500 12px var(--mono);color:var(--dim);transition:color .4s}
-.ms.on .when{color:var(--acc)}
-.ms h3{font-size:clamp(20px,1.7vw,26px);margin-top:8px}
-.ms h3 span{color:var(--mute);font-weight:500;font-stretch:100%}
-.ms p{color:#b0b5ba;margin-top:8px;max-width:34em}
-
-/* skills */
-.sk{margin-top:9vh;max-width:min(760px,54vw);border-top:1px solid var(--line)}
-.sg{display:grid;grid-template-columns:180px minmax(0,1fr);gap:10px 20px;padding:20px 0;border-bottom:1px solid var(--line);transition:background .3s}
-.sg h4{margin:0;font-size:16px;font-weight:700;display:flex;gap:10px;align-items:baseline}
-.sg h4 small{font:500 11px var(--mono);color:var(--dim);transition:color .3s}
-.sg.on h4 small{color:var(--acc)}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips span{font-size:14px;padding:6px 11px;border:1px solid rgba(255,255,255,.14);color:#c5c9cd;transition:border-color .3s,color .3s}
-.sg.on .chips span{border-color:rgba(var(--accs),.55);color:#fff}
-
-/* contact */
-#contact{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-bottom:22vh}
-#contact h2{font-size:clamp(44px,7.4vw,132px)}
-.mail{display:inline-flex;align-items:center;gap:18px;margin-top:44px;padding:18px 24px;border:1px solid rgba(var(--accs),.6);font-weight:700;font-size:clamp(17px,2vw,26px);letter-spacing:-.01em;box-shadow:0 0 30px rgba(var(--accs),.18),inset 0 0 30px rgba(var(--accs),.08);transition:background .3s,color .3s,box-shadow .3s}
-.mail:hover{background:var(--acc);color:#000;box-shadow:0 0 50px rgba(var(--accs),.55)}
-.mail small{font:500 11px var(--mono);opacity:.7}
-.links{display:flex;flex-wrap:wrap;gap:10px 30px;margin-top:28px;font-size:15px;color:var(--mute)}
-.links a{border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:3px;transition:color .25s,border-color .25s}
-.links a:hover{color:var(--ink);border-color:var(--acc)}
-footer{position:relative;z-index:5;padding:0 max(6vw,22px) 60px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font:500 11px var(--mono);color:var(--dim)}
-.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);opacity:0;z-index:50;background:var(--acc);color:#000;font-weight:700;padding:12px 18px;transition:all .4s;pointer-events:none}
-.toast.on{opacity:1;transform:translate(-50%,0)}
-
-/* accent switch (prototype control) */
-.sw{position:fixed;right:30px;bottom:26px;z-index:21;display:flex;gap:8px;align-items:center;font:500 11px var(--mono);color:var(--dim)}
-.sw button{width:22px;height:22px;border:1px solid rgba(255,255,255,.2);display:grid;place-items:center}
-.sw button:after{content:"";width:10px;height:10px;background:var(--c)}
-.sw button.on{border-color:var(--ink)}
-
-/* cursor */
-#cur{position:fixed;left:0;top:0;z-index:60;pointer-events:none;width:30px;height:30px;margin:-15px 0 0 -15px;transition:width .25s,height .25s,margin .25s}
-#cur:before,#cur:after{content:"";position:absolute;background:rgba(255,255,255,.75)}
-#cur:before{left:50%;top:0;bottom:0;width:1px;transform:translateX(-.5px);-webkit-mask:linear-gradient(#000 30%,transparent 30% 70%,#000 70%);mask:linear-gradient(#000 30%,transparent 30% 70%,#000 70%)}
-#cur:after{top:50%;left:0;right:0;height:1px;-webkit-mask:linear-gradient(90deg,#000 30%,transparent 30% 70%,#000 70%);mask:linear-gradient(90deg,#000 30%,transparent 30% 70%,#000 70%)}
-#cur span{position:absolute;left:calc(100% + 6px);top:calc(100% + 2px);font:500 10px var(--mono);color:var(--mute);white-space:nowrap}
-#cur.hov{width:50px;height:50px;margin:-25px 0 0 -25px}
-#cur.hov:before,#cur.hov:after{background:var(--acc)}
-#cur.hov span{color:var(--acc)}
-@media (hover:hover) and (pointer:fine){body,a,button{cursor:none}}
-@media (hover:none),(pointer:coarse){#cur{display:none}}
-
-@media (max-width:900px){
-  nav.top,header .btn{display:none}
-  .burger{display:block}
-  header{padding:6px 8px;top:8px;left:8px;right:8px}
-  .brand{font-size:15px}
-  .burger{width:40px;height:40px}.burger span{left:11px;right:11px}.burger span:nth-child(1){top:15px}.burger span:nth-child(2){top:23px}
-  .topfade{height:96px}
-  .col,.rows,.steps,.ai,.tl,.sk{max-width:none}
-  section{padding:16vh 20px 10vh}
-  .hud{inset:8px}.hud .cap{max-width:80%;left:16px}
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .stat{padding-bottom:18px}
-  .ai .two{grid-template-columns:1fr}
-  .work-grid{grid-template-columns:minmax(0,1fr)}
-  .frame{display:none}
-  .story{min-height:auto;padding:46vh 0 8vh}
-  .also{padding:4vh 0 10vh}.ai2{padding:46vh 0 4vh;background:none}.ai2:first-of-type{padding-top:44vh}
-  .story .card,.ms,.sg,.step,.row{background:linear-gradient(rgba(4,5,6,.78),rgba(4,5,6,.78))}
-  .story .card{padding:22px 18px;border:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-  .more{grid-template-columns:minmax(0,1fr)}
-  .sg{grid-template-columns:minmax(0,1fr)}
-  .step{grid-template-columns:minmax(0,1fr);gap:8px}
-  .row{grid-template-columns:minmax(0,1fr)}
-  #home{padding-top:46vh;justify-content:flex-end}
-  #what,#how,#experience,#skills,#contact{padding-top:46vh}
-  .story .fig{flex-wrap:wrap}
-  .ghost{top:6vh}
-  .sw{right:18px;bottom:18px}.sw em{display:none}
-}
-@media (prefers-reduced-motion:reduce){.sp .wi,.fd{transition:none;transform:none;opacity:1}.scan{display:none}html{scroll-behavior:auto}}
-</style>
-</head>
-<body>
-<canvas id="gl" aria-hidden="true"></canvas>
-<div class="grid"></div><div class="vig"></div>
-<div class="scan" id="scan"></div>
-<div class="hud" aria-hidden="true"><i></i><i></i><i></i><i></i>
-  <div class="cap" id="cap"><b>FIG. 00</b>Earth, with Jakarta lit</div>
-  <div class="ticks" id="ticks"></div>
-</div>
-<div id="tags" aria-hidden="true"></div>
-<div id="cur" aria-hidden="true"><span id="curT">x 0000 y 0000</span></div>
-
-<div class="topfade" id="topfade" aria-hidden="true"></div>
-<header>
-  <a class="brand" href="#home" aria-label="Bandana Abdillah, home"><span class="dot"></span>biairmal</a>
-  <nav class="top" id="nav">
-    <a href="#what">What I do</a><a href="#how">How I work</a><a href="#work">Work</a><a href="#experience">Experience</a><a href="#skills">Skills</a>
-  </nav>
-  <a class="btn" href="#contact" data-c="go">Start a project ↗</a>
-  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
-</header>
-
-<div class="side" id="side" aria-hidden="true">
-  <div class="bk" data-close></div>
-  <div class="pn" role="dialog" aria-label="Menu">
-    <button class="x" data-close aria-label="Close menu">×</button>
-    <ol id="sideList">
-      <li><a href="#home"><small>00</small>Home</a></li>
-      <li><a href="#what"><small>01</small>What I do</a></li>
-      <li><a href="#how"><small>02</small>How I work</a></li>
-      <li><a href="#work"><small>03</small>Selected work</a></li>
-      <li><a href="#experience"><small>04</small>Experience</a></li>
-      <li><a href="#skills"><small>05</small>Skills</a></li>
-      <li><a href="#contact"><small>06</small>Contact</a></li>
-    </ol>
-    <div class="foot">
-      <span class="live">Open to full-time roles &amp; freelance</span>
-      <a class="btn solid" href="#contact">Start a project ↗</a>
-      <span>bandanairmal@gmail.com</span>
-    </div>
-  </div>
-</div>
-
-<main>
-<!-- 00 HERO -->
-<section id="home" data-scene="earth">
-  <div class="lbl fd"><b>00</b>Software engineer · Jakarta, Indonesia</div>
-  <h1 class="sp">Bandana<br><span class="acc">Abdillah.</span></h1>
-  <div class="hero-sub">
-    <p class="fd" style="--d:.5s">Software that moves money and keeps data right. Every time.</p>
-    <div class="btns fd" style="--d:.65s">
-      <a class="btn solid" href="#contact" data-c="go">Start a project ↗</a>
-      <a class="btn" href="#work" data-c="see">See the work ↓</a>
-    </div>
-  </div>
-  <div class="meta fd" style="--d:.8s">
-    <span><b>LAT</b> 6.2088° S &nbsp;<b>LON</b> 106.8456° E</span>
-    <span><b>LOCAL</b> <span id="clock">--:--</span> UTC+7</span>
-    <span class="live">Open to full-time roles &amp; freelance</span>
-  </div>
-</section>
-
-<!-- 01 WHAT -->
-<section id="what" data-scene="glasses">
-  <div class="ghost" data-speed=".12">01</div>
-  <div class="col">
-    <div class="lbl fd"><b>01</b>What I do</div>
-    <h2 class="sp">You see the app. I&nbsp;build it, <span class="acc">inside and out</span>.</h2>
-    <p class="lead fd">The apps people use every day, and the systems behind them that move the money, check the rules and keep the data right. For banks, payments and education.</p>
-  </div>
-  <div class="stats">
-    <div class="stat fd"><div class="n"><span data-count="4">0</span><small>yrs</small></div><p>in the field, building production software</p></div>
-    <div class="stat fd" style="--d:.1s"><div class="n"><span data-count="5">0</span><small>+</small></div><p>client projects delivered, in banking, payments and education</p></div>
-    <div class="stat fd" style="--d:.2s"><div class="n"><span data-count="102">0</span></div><p>man-days saved on one release</p></div>
-    <div class="stat fd" style="--d:.3s"><div class="n">L4</div><p>promoted from Level 3 within two years</p></div>
-  </div>
-  <div class="rows">
-    <div class="row fd"><span class="k">/01</span><div><h3>Software that doesn't break</h3><p>APIs, microservices, event-driven systems and the web apps on top, carrying real money and real records.</p><div class="st">.NET Core · Go · Spring Boot · Azure · AWS</div></div></div>
-    <div class="row fd"><span class="k">/02</span><div><h3>Old systems, made new</h3><p>Old code gets slow to change and risky to touch. I rewrite it smaller and cleaner, without breaking what customers use today.</p><div class="st">Java → Go · design patterns · no single points of failure</div></div></div>
-    <div class="row fd"><span class="k">/03</span><div><h3>Work that ships</h3><p>I work side by side with the client's own developers, keep the standards high and speak up early when delivery slips. On some projects, I've led the team too.</p><div class="st">Joint teams · Definition of Ready &amp; Done · code review</div></div></div>
-  </div>
-</section>
-
-<!-- 02 HOW -->
-<section id="how" data-scene="plates">
-  <div class="ghost" data-speed=".12">02</div>
-  <div class="col">
-    <div class="lbl fd"><b>02</b>How I work</div>
-    <h2 class="sp">Boring launches. <span class="acc">On purpose.</span></h2>
-    <p class="lead fd">Exciting launch days mean something broke. Mine are quiet, because the risk was handled long before.</p>
-  </div>
-  <div class="steps">
-    <div class="step" data-g="1"><span class="k">01 · Before code</span><div><h3 class="sp">Plan</h3><p class="q fd">Surprises are cheaper on paper.</p><p class="fd">Goal, requirements and risks first, with an agreed "ready" and "done".</p></div></div>
-    <div class="step" data-g="2"><span class="k">02 · Small pieces</span><div><h3 class="sp">Build</h3><p class="q fd">Less code beats more code.</p><p class="fd">Every piece reviewed and tested. I pick the design that removes code.</p></div></div>
-    <div class="step" data-g="3"><span class="k">03 · Launch day</span><div><h3 class="sp">Ship</h3><p class="q fd">Always a way back.</p><p class="fd">Automated pipelines, staged rollouts and a rollback plan.</p></div></div>
-    <div class="step" data-g="4"><span class="k">04 · After launch</span><div><h3 class="sp">Sustain</h3><p class="q fd">Watched from day one.</p><p class="fd">Monitoring, quick fixes, and changes based on how people really use it.</p></div></div>
-  </div>
-</section>
-
-<!-- 03 WORK -->
-<section id="work">
-  <div class="ghost" data-speed=".12">03</div>
-  <div class="col">
-    <div class="lbl fd"><b>03</b>Selected work</div>
-    <h2 class="sp">Proof, <span class="acc">not promises.</span></h2>
-  </div>
-  <div class="work-grid">
-    <div>
-      <article class="story" data-scene="engine"><div class="card">
-        <div class="who fd">Major Indonesian bank · Mobile banking rewrite · Go, AWS</div>
-        <h3 class="sp">80,000 lines of Java. Now 7,600 of Go.</h3>
-        <div class="fig fd"><span class="n">−<span data-count="90">0</span>%</span><span class="u">bill payment code</span></div>
-        <div class="sm fd"><div><b>102</b><span>man-days saved on one release</span></div><div><b>4 → 1</b><span>services merged</span></div><div><b>0</b><span>outages from the cache</span></div></div>
-        <div class="txt fd"><p><b>The problem.</b> Every biller (electricity, phone, water) had its own near-copy of the same logic. One change meant many edits.</p><p><b>What I did.</b> Rebuilt the shared steps once, as one engine. Custom code stays only where a biller truly differs. A cache that could take the service down now falls back to the database.</p></div>
-        <div class="eng fd">For engineers: Go, Factory pattern, OpenShift on AWS, Jenkins, Grafana, Amazon S3</div>
-      </div></article>
-      <article class="story" data-scene="hourglass"><div class="card">
-        <div class="who fd">Same bank project · Delivery</div>
-        <h3 class="sp">A rewrite that stopped slipping.</h3>
-        <div class="fig fd"><span class="n" data-count="3">0</span><span class="u">releases shipped</span></div>
-        <div class="sm fd"><div><b>Rarely</b><span>work carried over, down from every sprint</span></div><div><b>3</b><span>domains: registration, transfer, bill payment</span></div><div><b>AI</b><span>review checks new Go against old Java</span></div></div>
-        <div class="txt fd"><p><b>The problem.</b> Release 1 spilled over every sprint, and estimates missed the real work.</p><p><b>What I did.</b> Raised the root causes with management and helped fix the process before more coding: a clear Definition of Ready and Done, tighter AI rules, and an automated review against the legacy API.</p></div>
-        <div class="eng fd">For engineers: Scrum, DoR/DoD, AI steering rules, automated AI code review</div>
-      </div></article>
-      <article class="story" data-scene="events"><div class="card">
-        <div class="who fd">One of Indonesia's largest private universities · Azure</div>
-        <h3 class="sp">University data in sync. Cloud bill down.</h3>
-        <div class="fig fd"><span class="n" data-count="1">0</span><span class="u">building block for every data type</span></div>
-        <div class="sm fd"><div><b>Events</b><span>core system → Azure apps</span></div><div><b>Tested</b><span>under load, slow queries tuned</span></div><div><b>Lower</b><span>cost per database operation</span></div></div>
-        <div class="txt fd"><p><b>The problem.</b> New Azure apps needed student and course records all the time, and the database charged for every operation.</p><p><b>What I did.</b> A middle layer picks up each change, reshapes it and passes it on. I designed the data layout so every operation stays cheap.</p></div>
-        <div class="eng fd">For engineers: Azure Event Hub, reusable base subscriber, Cosmos DB partition keys, JMeter</div>
-      </div></article>
-      <div class="also">
-        <div class="who fd">Also shipped</div>
-        <div class="ai2 fd" data-scene="bank"><span class="k">/01</span><div><b>Payments platform for a global bank</b><p>Indonesian operations, linked to a leading biller aggregator. .NET microservices.</p></div></div>
-        <div class="ai2 fd" data-scene="soleui"><span class="k">/02</span><div><b>SoleUI, one design system built twice</b><p>A company-wide design system, built in React and again in Blazor.</p></div></div>
-        <div class="ai2 fd" data-scene="travel"><span class="k">/03</span><div><b>Travel order system</b><p>Indonesia's state-owned electricity company. From request to flight booking. Freelance, full-stack.</p></div></div>
-        <div class="ai2 fd" data-scene="contest"><span class="k">/04</span><div><b>Online competition platform</b><p>A university-wide competition, run fully online during COVID-19. 17 competitions.</p></div></div>
-      </div>
-    </div>
-    <div><div class="frame"><i></i><i></i><i></i><i></i><div class="dim" id="fdim">W 1600 · H 900</div><div class="fc" id="fcap"><b>FIG. 03.1</b>Many billers, one engine</div></div></div>
-  </div>
-</section>
-
-<!-- 04 EXPERIENCE -->
-<section id="experience" data-scene="rings">
-  <div class="ghost" data-speed=".12">04</div>
-  <div class="col">
-    <div class="lbl fd"><b>04</b>Experience</div>
-    <h2 class="sp">From the lab <span class="acc">to production.</span></h2>
-    <p class="lead fd">Four years, one trajectory. Each flight of steps is one milestone.</p>
-  </div>
-  <div class="tl">
-    <div class="ms fd" data-g="1"><div class="when">2018 – 2022</div><h3>BSc Computer Science <span>· Universitas Padjadjaran</span></h3><p>GPA 3.62 / 4.00.</p></div>
-    <div class="ms fd" data-g="2"><div class="when">2021</div><h3>Freelance web developer</h3><p>Took a university-wide competition fully online.</p></div>
-    <div class="ms fd" data-g="3"><div class="when">Feb – Jun 2022</div><h3>Lab assistant <span>· Universitas Padjadjaran</span></h3><p>Guided 50+ students through programming and final projects.</p></div>
-    <div class="ms fd" data-g="4"><div class="when">Oct 2022 – now</div><h3>Software Engineer, Level 4 <span>· PT Solusi Kode Indonesia</span></h3><p>5+ client projects in banking, payments, education and enterprise. Promoted from Level 3 to 4 within two years. Led the team on a bank rewrite.</p></div>
-    <div class="ms fd" data-g="5"><div class="when">Dec 2025 – Feb 2026</div><h3>Freelance full-stack engineer</h3><p>Travel order system for Indonesia's state-owned electricity company.</p></div>
-  </div>
-</section>
-
-<!-- 05 SKILLS -->
-<section id="skills" data-scene="network">
-  <div class="ghost" data-speed=".12">05</div>
-  <div class="col">
-    <div class="lbl fd"><b>05</b>Skills</div>
-    <h2 class="sp">Right tool. <span class="acc">Right job.</span></h2>
-  </div>
-  <div class="sk" id="sk"></div>
-</section>
-
-<!-- 06 CONTACT -->
-<section id="contact" data-scene="sat">
-  <div class="col">
-    <div class="lbl fd"><b>06</b>Contact</div>
-    <h2 class="sp">Next signal: <span class="acc">yours.</span></h2>
-    <p class="lead fd">Hiring, or building something that has to work? Tell me about it.</p>
-    <button class="mail fd" id="mail" data-c="copy">bandanairmal@gmail.com <small>COPY</small></button>
-    <div class="links fd"><a href="https://www.linkedin.com/in/bandanairmal" target="_blank" rel="noopener" data-c="open">LinkedIn ↗</a><a href="https://github.com/biairmal" target="_blank" rel="noopener" data-c="open">GitHub ↗</a><a href="mailto:bandanairmal@gmail.com" data-c="write">Write an email ↗</a></div>
-  </div>
-</section>
-</main>
-<footer><span>Bandana Abdillah · Jakarta · UTC+7</span><span>Concept "Blueprint" · prototype</span></footer>
-<div class="sw" aria-label="Accent colour"><em>ACCENT</em>
-  <button class="on" style="--c:#4d8dff" data-a="77,141,255" aria-label="Blue"></button>
-  <button style="--c:#3dff9a" data-a="61,255,154" aria-label="Green"></button>
-  <button style="--c:#8b7bff" data-a="139,123,255" aria-label="Violet"></button>
-</div>
-<div class="toast" id="toast">Email copied</div>
-
-<script src="three.min.js"></script>
-<script>
-{
-const LAND_B64='__LAND__';
-const GLS_B64='__GLS__';
-const COAST_B64='__COAST__',GED_B64='__GED__';
-const LENS=[__LENS__];
-const SKILLS=[
-  ['Languages',['.NET Core / C#','Go','Java / Spring Boot','Node.js','TypeScript']],
-  ['Architecture',['Microservices','Event-driven','REST','gRPC','DDD','Clean Architecture','Design patterns']],
-  ['Cloud & data',['Azure Event Hub','Cosmos DB','AWS S3','OpenShift on AWS','PostgreSQL','SQL Server','RabbitMQ']],
-  ['Shipping',['Docker','Jenkins','CI/CD','Grafana','JMeter']],
-  ['Front end',['React','Next.js','Blazor','Tailwind CSS']],
-  ['AI',['AI code review','AI agent steering','Claude','Kiro']]
-];
+export function startBlueprint(root) {
+const ac=new AbortController(),{signal}=ac;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('sk').innerHTML=SKILLS.map((g,i)=>`<div class="sg fd" data-g="${i+1}"><h4><small>0${i+1}</small>${esc(g[0])}</h4><div class="chips">${g[1].map(s=>`<span>${esc(s)}</span>`).join('')}</div></div>`).join('');
 
 const SCENES={
-  earth:{cap:'FIG. 00',t:'Earth, with Jakarta lit. Where every system starts',sec:0},
-  glasses:{cap:'FIG. 01',t:'The app in the lens, the system behind it',sec:1},
-  plates:{cap:'FIG. 02',t:'Blueprint, bricks, launch',sec:2},
-  engine:{cap:'FIG. 03.1',t:'Many billers, one shared engine',sec:3,dim:'12 BILLERS · 1 ENGINE'},
-  hourglass:{cap:'FIG. 03.2',t:'Time that stopped spilling over',sec:3,dim:'3 RELEASES · 0 SPILL'},
-  events:{cap:'FIG. 03.3',t:'One change, a separate flow to each app',sec:3,dim:'CORE → LAYER → 3 APPS'},
-  bank:{cap:'FIG. 03.4',t:'Payments in, safely locked down',sec:3,dim:'.NET MICROSERVICES · BILLER AGGREGATOR'},
-  soleui:{cap:'FIG. 03.5',t:'One set of tokens, built twice',sec:3,dim:'TOKENS → REACT + BLAZOR'},
-  travel:{cap:'FIG. 03.6',t:'From request to boarding pass',sec:3,dim:'REQUEST → APPROVAL → FLIGHT'},
-  contest:{cap:'FIG. 03.7',t:'Seventeen competitions, all online',sec:3,dim:'17 COMPETITIONS · 1 PLATFORM'},
-  rings:{cap:'FIG. 04',t:'From the lab to production, one flight per milestone',sec:4},
-  network:{cap:'FIG. 05',t:'The stack, connected',sec:5},
-  sat:{cap:'FIG. 06',t:'Transmitter ready. Awaiting your signal',sec:6}
+  earth:{sec:0},
+  glasses:{sec:1},
+  plates:{sec:2},
+  engine:{sec:3,dim:'12 BILLERS · 1 ENGINE'},
+  hourglass:{sec:3,dim:'3 RELEASES · 0 SPILL'},
+  events:{sec:3,dim:'CORE → LAYER → 3 APPS'},
+  bank:{sec:3,dim:'.NET MICROSERVICES · BILLER AGGREGATOR'},
+  soleui:{sec:3,dim:'TOKENS → REACT + BLAZOR'},
+  travel:{sec:3,dim:'REQUEST → APPROVAL → FLIGHT'},
+  contest:{sec:3,dim:'17 COMPETITIONS · 1 PLATFORM'},
+  rings:{sec:4},
+  network:{sec:5},
+  sat:{sec:6}
 };
 
 /* ---------- reveal & split ---------- */
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-document.querySelectorAll('.sp').forEach(el=>{
+root.querySelectorAll('.sp').forEach(el=>{
+  if(el.dataset.split)return;el.dataset.split='1';
   let n=0;
   const walk=node=>{[...node.childNodes].forEach(c=>{
     if(c.nodeType===3){const parts=c.textContent.split(/([ \t\n\r]+)/);const f=document.createDocumentFragment();
@@ -1045,7 +575,7 @@ const aP1=new THREE.BufferAttribute(first.p,3),aM1=new THREE.BufferAttribute(fir
 aP0.array.set(first.p);aM0.array.set(first.m);
 const RR=new Float32Array(N*4);for(let i=0;i<N*4;i++)RR[i]=rnd();
 geo.setAttribute('position',aP0);geo.setAttribute('aP1',aP1);geo.setAttribute('aM0',aM0);geo.setAttribute('aM1',aM1);geo.setAttribute('aR',new THREE.BufferAttribute(RR,4));
-const U={uT:{value:1},uTime:{value:0},uSize:{value:MOB?15:16},uPix:{value:1},uG:{value:new Array(16).fill(0)},uMouse:{value:new THREE.Vector2(9,9)},uAsp:{value:1},uAcc:{value:new THREE.Color(0x4d8dff)},uDim:{value:1},uSwirl:{value:reduce?0:1.3},uBack:{value:.15},uRad:{value:1.8}};
+const U={uT:{value:1},uTime:{value:0},uSize:{value:MOB?15:16},uPix:{value:1},uG:{value:new Array(16).fill(0)},uMouse:{value:new THREE.Vector2(9,9)},uAsp:{value:1},uAcc:{value:new THREE.Vector3(77/255,141/255,1)},uDim:{value:1},uSwirl:{value:reduce?0:1.3},uBack:{value:.15},uRad:{value:1.8}};
 U.uG.value[15]=1;
 const mat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
 vertexShader:`attribute vec3 aP1;attribute vec2 aM0;attribute vec2 aM1;attribute vec4 aR;
@@ -1209,7 +739,7 @@ function ovFrame(t,dt){for(let i=ovs.length-1;i>=0;i--){const o=ovs[i];
 
 /* ---------- scene switching ---------- */
 let cur='earth',fullUp=false;const rot={x:.3,y:-.35,z:0};const gT=new Array(16).fill(0);gT[15]=1;
-const capEl=document.getElementById('cap'),fcap=document.getElementById('fcap'),fdim=document.getElementById('fdim'),scanEl=document.getElementById('scan');
+const fdim=document.getElementById('fdim'),scanEl=document.getElementById('scan');
 const ease=d=>d*d*(3-2*d);
 function goScene(k){if(k===cur||!BUILD[k])return;
   const T=U.uT.value,sw=U.uSwirl.value,P0=aP0.array,P1=aP1.array,M0=aM0.array,M1=aM1.array;
@@ -1219,8 +749,7 @@ function goScene(k){if(k===cur||!BUILD[k])return;
   else{P0.set(P1);M0.set(M1);}
   const s=shape(k);aP1.array=s.p;aM1.array=s.m;aP0.needsUpdate=aP1.needsUpdate=aM0.needsUpdate=aM1.needsUpdate=true;
   U.uT.value=0;cur=k;fullUp=true;linesTo(k);ovTo(k);if(k==='plates'){KPL.k=0;OVU.uW.value=0;}
-  const S=SCENES[k];capEl.style.opacity=0;setTimeout(()=>{capEl.innerHTML=`<b>${S.cap}</b>${S.t}`;capEl.style.opacity=1;},350);
-  if(S.dim){fcap.innerHTML=`<b>${S.cap}</b>${S.t}`;fdim.textContent=S.dim;}
+  const S=SCENES[k];if(S.dim)fdim.textContent=S.dim;
   scanEl.classList.remove('go');void scanEl.offsetWidth;if(!reduce)scanEl.classList.add('go');
   ticks.forEach((t,i)=>t.classList.toggle('on',i===S.sec));
   document.querySelectorAll('#sideList a').forEach((a,i)=>a.classList.toggle('on',i===S.sec));
@@ -1233,7 +762,7 @@ function place(k){const p=PL[k],m=PLM[k]||{};const asp=W/H,halfW=halfH*asp;
   return{x:p.fx*halfW,y:p.y,s:p.s*Math.min(1.15,Math.max(.75,asp/1.6)),rx:p.rx,ry:p.ry,spin:p.spin,sway:p.sway};}
 
 /* ---------- tags (3D labels) ---------- */
-const tagsEl=document.getElementById('tags');
+const tagsEl=document.getElementById('tags');tagsEl.innerHTML='';
 const TAGS={earth:[{t:'Jakarta\nUTC+7',p:()=>sph(-6.2*d2r,0,1.5),hi:1}],network:SKILLS.map((s,i)=>({t:s[0],g:i+1,p:()=>NETC[i],dn:i%2,ll:1})),
   sat:[{t:'TX · ready',p:()=>{const M=cache.sat&&cache.sat.meta;return M?[M.feed.x,M.feed.y,M.feed.z]:null;},hi:1},{t:'Indonesia',p:()=>mobile?null:[0,-2.4,0]}],
   plates:[{t:'Blueprint',p:()=>{const M=cache.plates.meta;return KPL.stage===0?[M.x0-.1,-1,M.z0+M.BD+.35]:null;}},
@@ -1279,35 +808,33 @@ function onScroll(){const vh=innerHeight,y=scrollY;scrollY0=y;topfade.classList.
   items.forEach(el=>el.classList.toggle('on',el===on));
   if(cur==='plates'){const st=on?+on.dataset.g-1:0;if(st!==KPL.stage){if(st===0)KPL.k=0;else if(st===1&&KPL.k>cache.plates.meta.PLAN)KPL.k=cache.plates.meta.PLAN;else if(KPL.k>(st===1?cache.plates.meta.BRK:cache.plates.meta.ROOF+2))KPL.k=cache.plates.meta.ROOF+2;KPL.stage=st;}}
   else if(on){gT[+on.dataset.g]=1;if(cur==='rings')for(let i=1;i<+on.dataset.g;i++)gT[i]=.22;}}
-addEventListener('scroll',onScroll,{passive:true});
-document.getElementById('sk').addEventListener('pointerover',e=>{const g=e.target.closest('.sg');hoverG=g?+g.dataset.g:0;onScroll();});
-document.getElementById('sk').addEventListener('pointerleave',()=>{hoverG=0;onScroll();});
+addEventListener('scroll',onScroll,{passive:true,signal});
+document.getElementById('sk').addEventListener('pointerover',e=>{const g=e.target.closest('.sg');hoverG=g?+g.dataset.g:0;onScroll();},{signal});
+document.getElementById('sk').addEventListener('pointerleave',()=>{hoverG=0;onScroll();},{signal});
 
 /* ---------- pointer ---------- */
 const mouse={x:0,y:0,tx:0,ty:0,in:false};const curEl=document.getElementById('cur'),curT=document.getElementById('curT');
 addEventListener('pointermove',e=>{mouse.tx=e.clientX/W*2-1;mouse.ty=-(e.clientY/H*2-1);mouse.in=e.pointerType==='mouse';
   curEl.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;
   const a=e.target.closest('a,button');curEl.classList.toggle('hov',!!a);
-  curT.textContent=a?(a.dataset.c||'open'):`x ${String(Math.round(e.clientX)).padStart(4,'0')} y ${String(Math.round(e.clientY)).padStart(4,'0')}`;},{passive:true});
-document.addEventListener('pointerleave',()=>{mouse.in=false;});
+  curT.textContent=a?(a.dataset.c||'open'):`x ${String(Math.round(e.clientX)).padStart(4,'0')} y ${String(Math.round(e.clientY)).padStart(4,'0')}`;},{passive:true,signal});
+document.addEventListener('pointerleave',()=>{mouse.in=false;},{signal});
 
 /* ---------- ui ---------- */
 const side=document.getElementById('side'),burger=document.getElementById('burger');
 const setMenu=o=>{side.classList.toggle('open',o);side.setAttribute('aria-hidden',!o);burger.setAttribute('aria-expanded',o);};
-burger.onclick=()=>setMenu(true);side.querySelectorAll('[data-close],#sideList a,.foot a').forEach(el=>el.addEventListener('click',()=>setMenu(false)));
-addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false);});
+burger.onclick=()=>setMenu(true);side.querySelectorAll('[data-close],#sideList a,.foot a').forEach(el=>el.addEventListener('click',()=>setMenu(false),{signal}));
+addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false);},{signal});
 const toast=document.getElementById('toast');
 document.getElementById('mail').onclick=()=>{const done=()=>{toast.classList.add('on');setTimeout(()=>toast.classList.remove('on'),1800);};
   try{navigator.clipboard.writeText('bandanairmal@gmail.com').then(done,()=>{toast.textContent='bandanairmal@gmail.com';done();});}catch(e){toast.textContent='bandanairmal@gmail.com';done();}};
-document.querySelectorAll('.sw button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.sw button').forEach(x=>x.classList.toggle('on',x===b));
-  const c=b.dataset.a.split(',').map(Number);document.documentElement.style.setProperty('--acc',`rgb(${c})`);document.documentElement.style.setProperty('--accs',b.dataset.a);U.uAcc.value.setRGB(c[0]/255,c[1]/255,c[2]/255);});
-const clock=document.getElementById('clock');const tick=()=>{const d=new Date(Date.now()+7*3600e3);clock.textContent=d.toISOString().slice(11,16);};tick();setInterval(tick,30e3);
+const clock=document.getElementById('clock');const tick=()=>{const d=new Date(Date.now()+7*3600e3);clock.textContent=d.toISOString().slice(11,16);};tick();const clockId=setInterval(tick,30e3);
 
 /* ---------- resize & loop ---------- */
 function resize(){W=innerWidth;H=innerHeight;mobile=W<900||W/H<.9;const pr=Math.min(devicePixelRatio||1,MOB?1.5:1.75);
   renderer.setPixelRatio(pr);renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix();U.uPix.value=pr*Math.max(.85,H/900)*1.3;U.uAsp.value=W/H;
   U.uDim.value=mobile?.7:1;}
-addEventListener('resize',()=>{resize();onScroll();});resize();onScroll();
+addEventListener('resize',()=>{resize();onScroll();},{signal});resize();onScroll();
 let last=performance.now(),tm=0,spinAcc=0;
 const tmp=new Float32Array(D*3);
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tm+=dt;U.uTime.value=tm;
@@ -1326,11 +853,10 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tm+=dt;U.uTi
   stars.position.y=scrollY0/H*1.1;stars.position.x=-mouse.x*.15;
   U.uBack.value+=((cur==='earth'?.1:cur==='sat'?1:.4)-U.uBack.value)*.05;U.uRad.value=1.6*sc;
   for(let i=0;i<16;i++)U.uG.value[i]+=(gT[i]-U.uG.value[i])*.06;U.uG.value[15]=1;
-  if(!reduce){DYN[cur](tm,tmp);const s=cache[cur].p;s.set(tmp,NS*3);if(fullUp){aP1.updateRange.count=-1;fullUp=false;}else{aP1.updateRange.offset=NS*3;aP1.updateRange.count=D*3;}aP1.needsUpdate=true;}
+  if(!reduce){DYN[cur](tm,tmp);const s=cache[cur].p;s.set(tmp,NS*3);aP1.clearUpdateRanges();if(fullUp)fullUp=false;else aP1.addUpdateRange(NS*3,D*3);aP1.needsUpdate=true;}
   linesFrame(dt);ovFrame(tm,dt);renderer.render(scene,camera);pts.updateMatrixWorld();drawTags();
-  requestAnimationFrame(frame);}
-requestAnimationFrame(frame);
+  raf=requestAnimationFrame(frame);}
+let raf=requestAnimationFrame(frame);
+
+return()=>{ac.abort();cancelAnimationFrame(raf);clearInterval(clockId);io.disconnect();renderer.dispose();renderer.forceContextLoss();};
 }
-</script>
-</body>
-</html>

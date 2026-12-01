@@ -30,15 +30,15 @@ Small one-line mono tags (dark box, accent square), joined by a thin white leade
 - The background is always alive: Earth spins, pulses flow, stars twinkle, points drift a little.
 - Cursor: a crosshair with X/Y numbers. Particles near it move aside and glow. Buttons don't move. Hover only changes colour.
 - Parallax: the camera follows the mouse, stars move with scroll, the drawing drifts within its section, and big outline numbers sit behind each section.
-- Section change: the points scatter and re-form, a thin scan line sweeps down, and the FIG caption in the frame updates.
+- Section change: the points scatter and re-form, a thin scan line sweeps down.
 - Mobile: a burger opens a side panel. Drawings sit in the top half, dimmer, with the text below.
 
 ## Type and colour
-- Archivo extra bold, slightly expanded, tight. IBM Plex Mono only for drawing notes (FIG captions, tags).
-- Near-black with cold white. The accent is blue by default. The switch at the bottom right tries green and violet.
+- Archivo extra bold, slightly expanded, tight. IBM Plex Mono only for drawing notes (labels, tags).
+- Near-black with cold white. The accent is blue (#4d8dff).
 
 ## Still open
 - "5+ client projects delivered" and "4 yrs" come from the CV text. Confirm the numbers.
 - The CV link isn't on the page yet.
 
-Files: the built page and `three.min.js` live in `public/blueprint/` (served at `/blueprint/`). Edit `build/src.html`, then run `python design/blueprint/build/build.py` to rebuild the page.
+Files: the page is `app/blueprint/page.tsx` (route `/blueprint`). Markup in `components/blueprint/Blueprint.tsx`, styles in `blueprint.css` (all scoped to `.bp`), drawings and behaviour in `scene.js`, point data in `data.js`. The FIG captions and the accent switch were concept-only and are gone; the accent is fixed to blue.
