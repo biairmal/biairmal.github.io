@@ -39,6 +39,9 @@ const pend=new Set();
 const reveal=el=>{el.classList.add('in');el.querySelectorAll('[data-count]').forEach(countUp);if(el.dataset.count)countUp(el);io.unobserve(el);pend.delete(el);};
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)reveal(e.target);}),{threshold:.15,rootMargin:'0px 0px -8% 0px'});
 document.querySelectorAll('.sp,.fd').forEach(el=>{pend.add(el);io.observe(el);});
+// the hero is the first screen: show it on load (its own --d delays stagger it), even where a short phone puts the buttons at the fold.
+// two frames first, so the freshly split words paint in their hidden state and the slide-up has somewhere to start from
+requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!signal.aborted)root.querySelectorAll('#home .sp,#home .fd').forEach(reveal);}));
 // a fast jump (anchor link, fling) can skip an element without it ever intersecting; reveal whatever is already above the viewport
 const revealPast=()=>pend.forEach(el=>{if(el.getBoundingClientRect().bottom<0)reveal(el);});
 
@@ -567,7 +570,7 @@ const PL={
   network:{fx:.56,y:.05,s:.84,rx:.4,ry:0,spin:.05},
   sat:{fx:0,y:0,s:1,rx:.05,ry:0}
 };
-const PLM={earth:{y:1.15,s:.78},sat:{y:.95,s:.72},glasses:{y:1.25,s:.5},rings:{y:1.0,s:.5},plates:{y:1.0,s:.5},events:{y:1.0,s:.42},bank:{y:1.0,s:.46},soleui:{y:1.0,s:.48},travel:{y:1.0,s:.48},contest:{y:.95,s:.48}};
+const PLM={earth:{y:1.3,s:.74},sat:{y:.95,s:.72},glasses:{y:1.25,s:.5},rings:{y:1.0,s:.5},plates:{y:1.0,s:.5},events:{y:1.0,s:.42},bank:{y:1.0,s:.46},soleui:{y:1.0,s:.48},travel:{y:1.0,s:.48},contest:{y:.95,s:.48}};
 
 /* particles */
 const geo=new THREE.BufferGeometry();
@@ -805,7 +808,7 @@ let scrollY0=0,parY=0,activeEl=scEls[0],hoverG=0;
 const topfade=document.getElementById('topfade');
 // mobile: the drawing sits in the top third of the screen; fade it while a heading block or story card crosses that band
 let textOver=0;
-function dimForText(vh){textOver=0;if(mobile)document.querySelectorAll('.bp section > .col,.bp .story .card,.bp .ai2 > div,.bp .work-cta').forEach(c=>{const b=c.getBoundingClientRect();
+function dimForText(vh){textOver=0;if(mobile)document.querySelectorAll('.bp #home > .lbl,.bp #home h1,.bp .hero-sub,.bp #home .meta,.bp section > .col,.bp .stat,.bp .rows .row,.bp .story .card,.bp .ai2 > div,.bp .work-cta,.bp .step,.bp .ms,.bp .sg').forEach(c=>{const b=c.getBoundingClientRect();
     textOver=Math.max(textOver,Math.min(1,Math.max(0,Math.min(vh*.36-b.top,b.bottom-vh*.08)/(vh*.1))));});
   U.uDim.value=mobile?.7-.6*textOver:1;}
 const ai2First=document.querySelector('.ai2');
