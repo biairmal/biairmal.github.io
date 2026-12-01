@@ -570,7 +570,7 @@ const PL={
   network:{fx:.56,y:.05,s:.84,rx:.4,ry:0,spin:.05},
   sat:{fx:0,y:0,s:1,rx:.05,ry:0}
 };
-const PLM={earth:{y:1.15,s:.78},sat:{y:.95,s:.72},glasses:{y:1.25,s:.5},rings:{y:1.0,s:.5},plates:{y:1.0,s:.5},events:{y:1.0,s:.42},bank:{y:1.0,s:.46},soleui:{y:1.0,s:.48},travel:{y:1.0,s:.48},contest:{y:.95,s:.48}};
+const PLM={earth:{y:1.3,s:.74},sat:{y:.95,s:.72},glasses:{y:1.25,s:.5},rings:{y:1.0,s:.5},plates:{y:1.0,s:.5},events:{y:1.0,s:.42},bank:{y:1.0,s:.46},soleui:{y:1.0,s:.48},travel:{y:1.0,s:.48},contest:{y:.95,s:.48}};
 
 /* particles */
 const geo=new THREE.BufferGeometry();
@@ -808,7 +808,7 @@ let scrollY0=0,parY=0,activeEl=scEls[0],hoverG=0;
 const topfade=document.getElementById('topfade');
 // mobile: the drawing sits in the top third of the screen; fade it while a heading block or story card crosses that band
 let textOver=0;
-function dimForText(vh){textOver=0;if(mobile)document.querySelectorAll('.bp section > .col,.bp .stat,.bp .rows .row,.bp .story .card,.bp .ai2 > div,.bp .work-cta,.bp .step,.bp .ms,.bp .sg').forEach(c=>{const b=c.getBoundingClientRect();
+function dimForText(vh){textOver=0;if(mobile)document.querySelectorAll('.bp #home > .lbl,.bp #home h1,.bp .hero-sub,.bp #home .meta,.bp section > .col,.bp .stat,.bp .rows .row,.bp .story .card,.bp .ai2 > div,.bp .work-cta,.bp .step,.bp .ms,.bp .sg').forEach(c=>{const b=c.getBoundingClientRect();
     textOver=Math.max(textOver,Math.min(1,Math.max(0,Math.min(vh*.36-b.top,b.bottom-vh*.08)/(vh*.1))));});
   U.uDim.value=mobile?.7-.6*textOver:1;}
 const ai2First=document.querySelector('.ai2');
