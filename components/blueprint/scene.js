@@ -12,14 +12,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const SCENES={
   earth:{sec:0},
   glasses:{sec:1},
-  plates:{sec:2},
-  engine:{sec:3,dim:'12 BILLERS · 1 ENGINE'},
-  hourglass:{sec:3,dim:'3 RELEASES · 0 SPILL'},
-  events:{sec:3,dim:'CORE → LAYER → 3 APPS'},
-  bank:{sec:3,dim:'.NET MICROSERVICES · BILLER AGGREGATOR'},
-  soleui:{sec:3,dim:'TOKENS → REACT + BLAZOR'},
-  travel:{sec:3,dim:'REQUEST → APPROVAL → FLIGHT'},
-  contest:{sec:3,dim:'17 COMPETITIONS · 1 PLATFORM'},
+  plates:{sec:3},
+  engine:{sec:2,dim:'12 BILLERS · 1 ENGINE'},
+  hourglass:{sec:2,dim:'3 RELEASES · 0 SPILL'},
+  events:{sec:2,dim:'CORE → LAYER → 3 APPS'},
+  bank:{sec:2,dim:'.NET MICROSERVICES · BILLER AGGREGATOR'},
+  soleui:{sec:2,dim:'TOKENS → REACT + BLAZOR'},
+  travel:{sec:2,dim:'REQUEST → APPROVAL → FLIGHT'},
+  contest:{sec:2,dim:'17 COMPETITIONS · 1 PLATFORM'},
   rings:{sec:4},
   network:{sec:5},
   sat:{sec:6}
@@ -40,8 +40,12 @@ root.querySelectorAll('.sp').forEach(el=>{
 });
 const countUp=el=>{const to=+el.dataset.count;if(reduce){el.textContent=to;return;}const t0=performance.now();
   const f=now=>{const k=Math.min(1,(now-t0)/1400),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e);if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);};
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');e.target.querySelectorAll('[data-count]').forEach(countUp);if(e.target.dataset.count)countUp(e.target);io.unobserve(e.target);}}),{threshold:.15,rootMargin:'0px 0px -8% 0px'});
-document.querySelectorAll('.sp,.fd').forEach(el=>io.observe(el));
+const pend=new Set();
+const reveal=el=>{el.classList.add('in');el.querySelectorAll('[data-count]').forEach(countUp);if(el.dataset.count)countUp(el);io.unobserve(el);pend.delete(el);};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)reveal(e.target);}),{threshold:.15,rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('.sp,.fd').forEach(el=>{pend.add(el);io.observe(el);});
+// a fast jump (anchor link, fling) can skip an element without it ever intersecting; reveal whatever is already above the viewport
+const revealPast=()=>pend.forEach(el=>{if(el.getBoundingClientRect().bottom<0)reveal(el);});
 
 /* ---------- three ---------- */
 const canvas=document.getElementById('gl');
@@ -689,8 +693,9 @@ glasses(M,g){const LC={cx:.472,cy:-.0045},ss=t=>t*t*(3-2*t),D=webApp();if(MOB)D.
       P[k*3]=(sd*LC.cx+lx)*GS;P[k*3+1]=(LC.cy+ly)*GS;P[k*3+2]=LZ+.012+.045*Math.max(0,1-r2);}}
     upd(c);};},
 plates(M,g){const hook=oCloud(60),cable=oLines([[0,0,0,0,0,0,0,.8,-1,0]]),pulse=oLoop(48);g.add(hook,cable,pulse);let trolley=M.crane.x-1.2;
-  return(t,dt)=>{const st=KPL.stage,tg=st===0?M.PLAN:st===1?M.BRK:M.ROOF+2;
-    if(KPL.k<tg)KPL.k=Math.min(tg,KPL.k+dt*(st===0?3.2:st===1?34:KPL.k<M.BRK?160:8));else KPL.k=tg;OVU.uK.value=KPL.k;
+  // one continuous build: plan, bricks, walls and roof, then the beacon; the phase follows build progress, not the step in view
+  return(t,dt)=>{const end=M.ROOF+2,st=KPL.k<M.PLAN?0:KPL.k<M.BRK?1:KPL.k<end?2:3;KPL.stage=st;
+    KPL.k=Math.min(end,KPL.k+dt*(st===0?3.2:st===1?34:8));OVU.uK.value=KPL.k;
     gT[3]=st===0?1:.35;gT[2]=st===3?1:0;OVU.uWY.value.set(-1,M.top);{const wt=st>=2?1:0,u=OVU.uW;u.value+=Math.sign(wt-u.value)*Math.min(Math.abs(wt-u.value),dt*(wt?.55:1.2));}
     const k=KPL.k,bi=Math.max(0,Math.min(M.bricks.length-1,Math.floor(k-M.PLAN+1))),b=M.bricks[bi];const tx=st===1?b.c[0]:M.crane.x-1.2,tz=st===1?b.c[2]:M.crane.z;
     trolley+=(tx-trolley)*.12;const hy=st===1?b.c[1]+.25:M.crane.y-.6;
@@ -753,13 +758,15 @@ function goScene(k){if(k===cur||!BUILD[k])return;
   scanEl.classList.remove('go');void scanEl.offsetWidth;if(!reduce)scanEl.classList.add('go');
   ticks.forEach((t,i)=>t.classList.toggle('on',i===S.sec));
   document.querySelectorAll('#sideList a').forEach((a,i)=>a.classList.toggle('on',i===S.sec));
-  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+['home','what','how','work','experience','skills','contact'][S.sec]));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+['home','what','work','how','experience','skills','contact'][S.sec]));
   const pl=place(k);rot.y=wrapNear(rot.y,pl.ry);}
 const ticksEl=document.getElementById('ticks');ticksEl.innerHTML='<span></span>'.repeat(7);const ticks=[...ticksEl.children];ticks[0].classList.add('on');
 const wrapNear=(a,t)=>{while(a-t>Math.PI)a-=TAU;while(t-a>Math.PI)a+=TAU;return a;};
 function place(k){const p=PL[k],m=PLM[k]||{};const asp=W/H,halfW=halfH*asp;
-  if(mobile)return{x:0,y:m.y!=null?m.y:1.0,s:(m.s||p.s*.62)*Math.min(1,asp/.5),rx:p.rx,ry:p.ry,spin:p.spin,sway:p.sway};
-  return{x:p.fx*halfW,y:p.y,s:p.s*Math.min(1.15,Math.max(.75,asp/1.6)),rx:p.rx,ry:p.ry,spin:p.spin,sway:p.sway};}
+  // mobile: the drawing lives in the top third, the 32vh stage above each section's text
+  if(mobile)return{x:0,y:(m.y!=null?m.y:1.0)+.3,s:(m.s||p.s*.62)*Math.min(1,asp/.5)*.85,rx:p.rx,ry:p.ry,spin:p.spin,sway:p.sway};
+  // narrower desktop screens (below 16:10) push the drawing further right so it clears the text column
+  return{x:(p.fx+Math.max(0,1.6-asp)*.3)*halfW,y:p.y,s:p.s*Math.min(1.15,Math.max(.75,asp/1.6)),rx:p.rx,ry:p.ry,spin:p.spin,sway:p.sway};}
 
 /* ---------- tags (3D labels) ---------- */
 const tagsEl=document.getElementById('tags');tagsEl.innerHTML='';
@@ -781,24 +788,36 @@ TAGS.contest=[{t:'Leaderboard',p:()=>[-1.0,-.05,-.2],dir:'l'},{t:'17 competition
 const msStage=()=>{const e=document.querySelector('#experience .ms.on');return e?+e.dataset.g-1:0;};
 const tagNodes={};Object.keys(TAGS).forEach(k=>{tagNodes[k]=TAGS[k].map(o=>{const d=document.createElement('div');d.className='tag'+(o.hi?' hi':'');d.innerHTML='<svg aria-hidden="true"><polyline/></svg><i class="dot"></i><div class="bx">'+'<span>'+esc(o.t.replace(/\n/g,' · '))+'</span>'+'</div>';tagsEl.appendChild(d);return d;});});
 const v3=new THREE.Vector3(),vc=new THREE.Vector3();
-function drawTags(){Object.keys(TAGS).forEach(k=>{const show=k===cur&&U.uT.value>=.85&&!(mobile&&k==='network');TAGS[k].forEach((o,i)=>{const el=tagNodes[k][i];
+function drawTags(){Object.keys(TAGS).forEach(k=>{const show=k===cur&&U.uT.value>=.85&&!(mobile&&k==='network')&&textOver<.3;TAGS[k].forEach((o,i)=>{const el=tagNodes[k][i];
     if(!show){el.style.opacity=0;return;}const p=o.p();if(!p){el.style.opacity=0;return;}if(o.live){const tx=o.live();if(tx!==el._tx){el._tx=tx;el.querySelector('span').textContent=tx;el._l=undefined;}}
     v3.set(p[0],p[1],p[2]).applyMatrix4(pts.matrixWorld);vc.set(0,0,0).applyMatrix4(pts.matrixWorld);
     const facing=k!=='earth'||(v3.z-vc.z)>.2;v3.project(camera);
     const x=(v3.x*.5+.5)*W,y=(-v3.y*.5+.5)*H;el.style.transform=`translate(${x}px,${y}px)`;
     let left=mobile?x>W*.55:o.dir?o.dir==='l':x>W*.8;{const bw=el.querySelector('.bx').offsetWidth,sp=(mobile?36:66)+bw;if(!left&&x+sp>W-24)left=true;else if(left&&x-sp<16)left=false;}if(el._l!==left||el._m!==mobile){el._l=left;el._m=mobile;el.classList.toggle('l',left);const lx=mobile?24:46,ly=(mobile?26:42)*(o.dn?-1:1)*(o.ll||1),lh=mobile?12:20,sg=left?-1:1;el.style.setProperty('--ly',ly+'px');el.querySelector('polyline').setAttribute('points',`0,0 ${sg*lx},${-ly} ${sg*(lx+lh)},${-ly}`);}
-    el.style.opacity=facing&&x>0&&x<W?1:0;if(o.g)el.classList.toggle('hi',U.uG.value[o.g]>.5);});});}
+    // hide a label whose box would sit on the section's text block (the drawing drifts with scroll)
+    let onText=false;if(colRects.length){const bw=el.querySelector('.bx').offsetWidth,off=(mobile?36:66),ly=(mobile?26:42)*(o.dn?-1:1)*(o.ll||1),bl=left?x-off-bw:x+off,bt=y-ly-12;
+      onText=colRects.some(r=>bl<r.right&&bl+bw>r.left&&bt<r.bottom&&bt+24>r.top);}
+    el.style.opacity=facing&&!onText&&x>0&&x<W?1:0;if(o.g)el.classList.toggle('hi',U.uG.value[o.g]>.5);});});}
 
 /* ---------- scroll ---------- */
 const scEls=[...document.querySelectorAll('[data-scene]')];
-const parEls=[...document.querySelectorAll('[data-speed]')];
+// footLift: world units the drawing rises so it stays above the footer as the footer scrolls in
+const footEl=root.querySelector('footer');let footLift=0;
 let scrollY0=0,parY=0,activeEl=scEls[0],hoverG=0;
 const topfade=document.getElementById('topfade');
-function onScroll(){const vh=innerHeight,y=scrollY;scrollY0=y;topfade.classList.toggle('on',y>30);
-  let k=scEls[0];for(const el of scEls){if(el.getBoundingClientRect().top<vh*.55)k=el;}
+// mobile: the drawing sits in the top third of the screen; fade it while a heading block or story card crosses that band
+let textOver=0;
+function dimForText(vh){textOver=0;if(mobile)document.querySelectorAll('.bp section > .col,.bp .story .card,.bp .ai2 > div,.bp .work-cta').forEach(c=>{const b=c.getBoundingClientRect();
+    textOver=Math.max(textOver,Math.min(1,Math.max(0,Math.min(vh*.36-b.top,b.bottom-vh*.08)/(vh*.1))));});
+  U.uDim.value=mobile?.7-.6*textOver:1;}
+const ai2First=document.querySelector('.ai2');
+let colRects=[];
+function onScroll(){const vh=innerHeight,y=scrollY;scrollY0=y;{const fr=footEl.getBoundingClientRect();const p=Math.max(0,Math.min(1,(vh-fr.top)/fr.height));footLift=mobile?0:p*(fr.height+vh*.08)/vh*2*halfH;}topfade.classList.toggle('on',y>30);dimForText(vh);revealPast();
+  colRects=[...document.querySelectorAll('.bp section > .col')].map(c=>c.getBoundingClientRect()).filter(r=>r.bottom>0&&r.top<vh);
+  // mobile lists the "also shipped" items tightly, so only the first one switches the drawing
+  let k=scEls[0];for(const el of scEls){if(mobile&&el!==ai2First&&el.classList.contains('ai2'))continue;if(el.getBoundingClientRect().top<vh*.55)k=el;}
   activeEl=k;goScene(k.dataset.scene);document.querySelectorAll('.ai2').forEach(e=>e.classList.toggle('on',e===k));
   const r=k.getBoundingClientRect();parY=Math.max(-1,Math.min(1,((vh*.5)-(r.top+r.height/2))/Math.max(vh,r.height)));
-  parEls.forEach(el=>{const p=el.parentElement.getBoundingClientRect();el.style.transform=`translate3d(0,${(p.top)*-+el.dataset.speed}px,0)`;});
   for(let i=1;i<16;i++)gT[i]=0;
   const sec=k.closest('section')||k;
   if(cur==='engine')gT[1]=1;if(cur==='hourglass')gT[1]=.8;
@@ -806,34 +825,63 @@ function onScroll(){const vh=innerHeight,y=scrollY;scrollY0=y;topfade.classList.
   items.forEach(el=>{const b=el.getBoundingClientRect();if(b.top<vh*.62)on=el;});
   if(cur==='network'&&hoverG)on=items[hoverG-1];
   items.forEach(el=>el.classList.toggle('on',el===on));
-  if(cur==='plates'){const st=on?+on.dataset.g-1:0;if(st!==KPL.stage){if(st===0)KPL.k=0;else if(st===1&&KPL.k>cache.plates.meta.PLAN)KPL.k=cache.plates.meta.PLAN;else if(KPL.k>(st===1?cache.plates.meta.BRK:cache.plates.meta.ROOF+2))KPL.k=cache.plates.meta.ROOF+2;KPL.stage=st;}}
-  else if(on){gT[+on.dataset.g]=1;if(cur==='rings')for(let i=1;i<+on.dataset.g;i++)gT[i]=.22;}}
+  if(cur==='plates'){/* the build runs on its own clock (EXTRA.plates) */}
+  else if(on){gT[+on.dataset.g]=1;if(cur==='rings')for(let i=1;i<+on.dataset.g;i++)gT[i]=.22;}
+  if(textOver)for(let i=1;i<16;i++)gT[i]*=1-textOver;}
 addEventListener('scroll',onScroll,{passive:true,signal});
 document.getElementById('sk').addEventListener('pointerover',e=>{const g=e.target.closest('.sg');hoverG=g?+g.dataset.g:0;onScroll();},{signal});
 document.getElementById('sk').addEventListener('pointerleave',()=>{hoverG=0;onScroll();},{signal});
 
 /* ---------- pointer ---------- */
 const mouse={x:0,y:0,tx:0,ty:0,in:false};const curEl=document.getElementById('cur'),curT=document.getElementById('curT');
+// corner brackets wrap the hovered control; with nothing hovered they sit collapsed around the pointer, hidden
+const curB=document.getElementById('curB'),bk=[...curB.querySelectorAll('i')],curL=document.getElementById('curL');let picked=null;
+const pick=(a,x,y)=>{picked=a;let l=x-10,t=y-10,r=x+10,b=y+10;
+  if(a){const q=a.getBoundingClientRect();l=q.left-6;t=q.top-6;r=q.right+6;b=q.bottom+6;}
+  curB.classList.toggle('on',!!a);if(a)curL.textContent=a.dataset.c||'open';curL.style.transform=`translate(${r}px,${b+4}px) translateX(-100%)`;
+  [[l,t],[r-8,t],[l,b-8],[r-8,b-8]].forEach(([u,v],i)=>{bk[i].style.transform=`translate(${u}px,${v}px)`;});};
+let px=-99,py=-99;
+// scrolling moves content under a still pointer, so re-pick from the last pointer position
+addEventListener('scroll',()=>{if(!curEl.classList.contains('on'))return;const a=document.elementFromPoint(px,py)?.closest('a,button')||null;
+  if(a||picked){curEl.classList.toggle('hov',!!a);if(a)curT.textContent=a.dataset.c||'open';pick(a,px,py);}},{passive:true,signal});
 addEventListener('pointermove',e=>{mouse.tx=e.clientX/W*2-1;mouse.ty=-(e.clientY/H*2-1);mouse.in=e.pointerType==='mouse';
-  curEl.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;
-  const a=e.target.closest('a,button');curEl.classList.toggle('hov',!!a);
+  curEl.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;if(mouse.in)curEl.classList.add('on');
+  const a=e.target.closest('a,button');curEl.classList.toggle('hov',!!a);px=e.clientX;py=e.clientY;pick(a,px,py);
   curT.textContent=a?(a.dataset.c||'open'):`x ${String(Math.round(e.clientX)).padStart(4,'0')} y ${String(Math.round(e.clientY)).padStart(4,'0')}`;},{passive:true,signal});
 document.addEventListener('pointerleave',()=>{mouse.in=false;},{signal});
 
 /* ---------- ui ---------- */
 const side=document.getElementById('side'),burger=document.getElementById('burger');
-const setMenu=o=>{side.classList.toggle('open',o);side.setAttribute('aria-hidden',!o);burger.setAttribute('aria-expanded',o);};
-burger.onclick=()=>setMenu(true);side.querySelectorAll('[data-close],#sideList a,.foot a').forEach(el=>el.addEventListener('click',()=>setMenu(false),{signal}));
-addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false);},{signal});
+const pn=side.querySelector('.pn'),isOpen=()=>side.classList.contains('open');
+// closed menu is inert (out of tab order and the a11y tree); open menu locks page scroll and holds focus
+const setMenu=(o,back)=>{side.classList.toggle('open',o);side.inert=!o;burger.setAttribute('aria-expanded',o);document.documentElement.style.overflow=o?'hidden':'';
+  if(o)pn.querySelector('.x').focus();else if(back)burger.focus({preventScroll:true});};
+burger.onclick=()=>setMenu(true);
+side.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click',()=>setMenu(false,true),{signal}));
+side.querySelectorAll('#sideList a,.foot a').forEach(el=>el.addEventListener('click',()=>setMenu(false),{signal}));
+addEventListener('keydown',e=>{if(!isOpen())return;
+  if(e.key==='Escape')setMenu(false,true);
+  else if(e.key==='Tab'){const f=pn.querySelectorAll('a[href],button'),a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}},{signal});
+// the system cursor is hidden only while this script draws the crosshair (see .bp.cur in the CSS)
+root.classList.add('cur');
+signal.addEventListener('abort',()=>{document.documentElement.style.overflow='';root.classList.remove('cur');});
 const toast=document.getElementById('toast');
-document.getElementById('mail').onclick=()=>{const done=()=>{toast.classList.add('on');setTimeout(()=>toast.classList.remove('on'),1800);};
-  try{navigator.clipboard.writeText('bandanairmal@gmail.com').then(done,()=>{toast.textContent='bandanairmal@gmail.com';done();});}catch(e){toast.textContent='bandanairmal@gmail.com';done();}};
-const clock=document.getElementById('clock');const tick=()=>{const d=new Date(Date.now()+7*3600e3);clock.textContent=d.toISOString().slice(11,16);};tick();const clockId=setInterval(tick,30e3);
+// toast is a live region: clear, then set the text on the next frame so a repeat message is announced again
+let toastId;const done=(m,ms=1800)=>{toast.textContent='';requestAnimationFrame(()=>{toast.textContent=m;toast.classList.add('on');clearTimeout(toastId);toastId=setTimeout(()=>toast.classList.remove('on'),ms);});};
+const addr=document.getElementById('mailAddr');
+// clipboard API needs HTTPS or localhost; otherwise select the address and try the legacy copy, and leave it selected if that fails too
+const fallback=()=>{const sel=getSelection(),r=document.createRange();r.selectNodeContents(addr);sel.removeAllRanges();sel.addRange(r);
+  let ok=false;try{ok=document.execCommand('copy');}catch(e){}
+  if(ok){sel.removeAllRanges();done('Email copied');}else done("Couldn't copy. The address is selected",4000);};
+document.getElementById('mail').onclick=()=>{
+  try{navigator.clipboard.writeText(addr.textContent).then(()=>done('Email copied'),fallback);}catch(e){fallback();}};
+const clock=document.getElementById('clock'),fclock=document.getElementById('fclock');const tick=()=>{const d=new Date(Date.now()+7*3600e3);clock.textContent=fclock.textContent=d.toISOString().slice(11,16);};tick();const clockId=setInterval(tick,30e3);
 
 /* ---------- resize & loop ---------- */
 function resize(){W=innerWidth;H=innerHeight;mobile=W<900||W/H<.9;const pr=Math.min(devicePixelRatio||1,MOB?1.5:1.75);
   renderer.setPixelRatio(pr);renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix();U.uPix.value=pr*Math.max(.85,H/900)*1.3;U.uAsp.value=W/H;
-  U.uDim.value=mobile?.7:1;}
+}
 addEventListener('resize',()=>{resize();onScroll();},{signal});resize();onScroll();
 let last=performance.now(),tm=0,spinAcc=0;
 const tmp=new Float32Array(D*3);
@@ -844,7 +892,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tm+=dt;U.uTi
   U.uMouse.value.set(mouse.in?mouse.tx:9,mouse.in?mouse.ty:9);
   camera.position.x=mouse.x*.32;camera.position.y=mouse.y*.22;camera.lookAt(0,0,0);
   const L=.05;
-  pts.position.x+=(pl.x-pts.position.x)*L;pts.position.y+=(pl.y+parY*(mobile?.25:.55)-pts.position.y)*L;
+  pts.position.x+=(pl.x-pts.position.x)*L;pts.position.y+=(pl.y+parY*(mobile?.25:.55)+footLift-pts.position.y)*L;
   const sc=pts.scale.x+(pl.s-pts.scale.x)*L;pts.scale.setScalar(sc);
   if(pl.spin&&!reduce)rot.y+=pl.spin*dt*(.4+.6*Math.min(1,U.uT.value*1.5)),rot.y=wrapNear(rot.y,pl.ry);
   const ty=pl.spin?rot.y:pl.ry+(pl.sway&&!reduce?Math.sin(tm*.3)*pl.sway:0);
@@ -852,7 +900,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;tm+=dt;U.uTi
   pts.rotation.x+=(pl.rx+mouse.y*-.06-pts.rotation.x)*L;
   stars.position.y=scrollY0/H*1.1;stars.position.x=-mouse.x*.15;
   U.uBack.value+=((cur==='earth'?.1:cur==='sat'?1:.4)-U.uBack.value)*.05;U.uRad.value=1.6*sc;
-  for(let i=0;i<16;i++)U.uG.value[i]+=(gT[i]-U.uG.value[i])*.06;U.uG.value[15]=1;
+  for(let i=0;i<16;i++)U.uG.value[i]+=(gT[i]-U.uG.value[i])*.06;U.uG.value[15]=1-textOver;
   if(!reduce){DYN[cur](tm,tmp);const s=cache[cur].p;s.set(tmp,NS*3);aP1.clearUpdateRanges();if(fullUp)fullUp=false;else aP1.addUpdateRange(NS*3,D*3);aP1.needsUpdate=true;}
   linesFrame(dt);ovFrame(tm,dt);renderer.render(scene,camera);pts.updateMatrixWorld();drawTags();
   raf=requestAnimationFrame(frame);}

@@ -30,32 +30,36 @@ export default function Blueprint() {
       <div className="vig" />
       <div className="scan" id="scan" />
       <div className="hud" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-        <i />
         <div className="ticks" id="ticks" />
       </div>
       <div id="tags" aria-hidden="true" />
       <div id="cur" aria-hidden="true">
+        <i />
         <span id="curT">x 0000 y 0000</span>
+      </div>
+      <div id="curB" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+        <span id="curL" />
       </div>
 
       <div className="topfade" id="topfade" aria-hidden="true" />
       <header>
         <a className="brand" href="#home" aria-label="Bandana Abdillah, home">
-          <span className="dot" />
           biairmal
+          <span className="caret" aria-hidden="true" />
         </a>
         <nav className="top" id="nav">
           <a href="#what">What I do</a>
-          <a href="#how">How I work</a>
           <a href="#work">Work</a>
+          <a href="#how">How I work</a>
           <a href="#experience">Experience</a>
           <a href="#skills">Skills</a>
         </nav>
         <a className="btn" href="#contact" data-c="go">
-          Start a project ↗
+          Get in touch <span className="ar" aria-hidden="true">↗</span>
         </a>
         <button className="burger" id="burger" aria-label="Open menu" aria-expanded="false">
           <span />
@@ -63,16 +67,16 @@ export default function Blueprint() {
         </button>
       </header>
 
-      <div className="side" id="side" aria-hidden="true">
+      <div className="side" id="side" inert>
         <div className="bk" data-close />
-        <div className="pn" role="dialog" aria-label="Menu">
+        <div className="pn" role="dialog" aria-modal="true" aria-label="Menu">
           <button className="x" data-close aria-label="Close menu">
             ×
           </button>
           <ol id="sideList">
-            {["Home", "What I do", "How I work", "Selected work", "Experience", "Skills", "Contact"].map((t, i) => (
+            {["Home", "What I do", "Selected work", "How I work", "Experience", "Skills", "Contact"].map((t, i) => (
               <li key={t}>
-                <a href={"#" + ["home", "what", "how", "work", "experience", "skills", "contact"][i]}>
+                <a href={"#" + ["home", "what", "work", "how", "experience", "skills", "contact"][i]}>
                   <small>0{i}</small>
                   {t}
                 </a>
@@ -82,9 +86,9 @@ export default function Blueprint() {
           <div className="foot">
             <span className="live">Open to full-time roles &amp; freelance</span>
             <a className="btn solid" href="#contact">
-              Start a project ↗
+              Get in touch <span className="ar" aria-hidden="true">↗</span>
             </a>
-            <span>bandanairmal@gmail.com</span>
+            <a href="mailto:bandanairmal@gmail.com">bandanairmal@gmail.com</a>
           </div>
         </div>
       </div>
@@ -101,12 +105,13 @@ export default function Blueprint() {
             <span className="acc">Abdillah.</span>
           </h1>
           <div className="hero-sub">
-            <p className="fd" style={d(".5s")}>
-              Software that moves money and keeps data right. Every time.
-            </p>
+            <div className="fd" style={d(".5s")}>
+              <p>Software that moves money and keeps data right. Every time.</p>
+              <p className="avail live">Open to full-time roles &amp; freelance</p>
+            </div>
             <div className="btns fd" style={d(".65s")}>
               <a className="btn solid" href="#contact" data-c="go">
-                Start a project ↗
+                Get in touch <span className="ar" aria-hidden="true">↗</span>
               </a>
               <a className="btn" href="#work" data-c="see">
                 See the work ↓
@@ -120,15 +125,11 @@ export default function Blueprint() {
             <span>
               <b>LOCAL</b> <span id="clock">--:--</span> UTC+7
             </span>
-            <span className="live">Open to full-time roles &amp; freelance</span>
           </div>
         </section>
 
         {/* 01 WHAT */}
         <section id="what" data-scene="glasses">
-          <div className="ghost" data-speed=".12">
-            01
-          </div>
           <div className="col">
             <div className="lbl fd">
               <b>01</b>What I do
@@ -162,10 +163,6 @@ export default function Blueprint() {
               </div>
               <p>man-days saved on one release</p>
             </div>
-            <div className="stat fd" style={d(".3s")}>
-              <div className="n">L4</div>
-              <p>promoted from Level 3 within two years</p>
-            </div>
           </div>
           <div className="rows">
             <div className="row fd">
@@ -198,47 +195,11 @@ export default function Blueprint() {
           </div>
         </section>
 
-        {/* 02 HOW */}
-        <section id="how" data-scene="plates">
-          <div className="ghost" data-speed=".12">
-            02
-          </div>
-          <div className="col">
-            <div className="lbl fd">
-              <b>02</b>How I work
-            </div>
-            <h2 className="sp">
-              Boring launches. <span className="acc">On purpose.</span>
-            </h2>
-            <p className="lead fd">Exciting launch days mean something broke. Mine are quiet, because the risk was handled long before.</p>
-          </div>
-          <div className="steps">
-            {[
-              ["01 · Before code", "Plan", "Surprises are cheaper on paper.", 'Goal, requirements and risks first, with an agreed "ready" and "done".'],
-              ["02 · Small pieces", "Build", "Less code beats more code.", "Every piece reviewed and tested. I pick the design that removes code."],
-              ["03 · Launch day", "Ship", "Always a way back.", "Automated pipelines, staged rollouts and a rollback plan."],
-              ["04 · After launch", "Sustain", "Watched from day one.", "Monitoring, quick fixes, and changes based on how people really use it."],
-            ].map(([k, h, q, p], i) => (
-              <div className="step" data-g={i + 1} key={h}>
-                <span className="k">{k}</span>
-                <div>
-                  <h3 className="sp">{h}</h3>
-                  <p className="q fd">{q}</p>
-                  <p className="fd">{p}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* 03 WORK */}
+        {/* 02 WORK */}
         <section id="work">
-          <div className="ghost" data-speed=".12">
-            03
-          </div>
           <div className="col">
             <div className="lbl fd">
-              <b>03</b>Selected work
+              <b>02</b>Selected work
             </div>
             <h2 className="sp">
               Proof, <span className="acc">not promises.</span>
@@ -370,6 +331,15 @@ export default function Blueprint() {
                     </div>
                   </div>
                 ))}
+                <div className="work-cta fd">
+                  <span className="k">/—</span>
+                  <div>
+                    <p>Need something like this built?</p>
+                    <a className="btn" href="#contact" data-c="go">
+                      Get in touch <span className="ar" aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                </div>
               </div>
             </div>
             <div>
@@ -386,11 +356,38 @@ export default function Blueprint() {
           </div>
         </section>
 
+        {/* 03 HOW */}
+        <section id="how" data-scene="plates">
+          <div className="col">
+            <div className="lbl fd">
+              <b>03</b>How I work
+            </div>
+            <h2 className="sp">
+              Boring launches. <span className="acc">On purpose.</span>
+            </h2>
+            <p className="lead fd">Exciting launch days mean something broke. Mine are quiet, because the risk was handled long before.</p>
+          </div>
+          <div className="steps">
+            {[
+              ["01 · Before code", "Plan", "Surprises are cheaper on paper.", 'Goal, requirements and risks first, with an agreed "ready" and "done".'],
+              ["02 · Small pieces", "Build", "Less code beats more code.", "Every piece reviewed and tested. I pick the design that removes code."],
+              ["03 · Launch day", "Ship", "Always a way back.", "Automated pipelines, staged rollouts and a rollback plan."],
+              ["04 · After launch", "Sustain", "Watched from day one.", "Monitoring, quick fixes, and changes based on how people really use it."],
+            ].map(([k, h, q, p], i) => (
+              <div className="step" data-g={i + 1} key={h}>
+                <span className="k">{k}</span>
+                <div>
+                  <h3 className="sp">{h}</h3>
+                  <p className="q fd">{q}</p>
+                  <p className="fd">{p}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* 04 EXPERIENCE */}
         <section id="experience" data-scene="rings">
-          <div className="ghost" data-speed=".12">
-            04
-          </div>
           <div className="col">
             <div className="lbl fd">
               <b>04</b>Experience
@@ -409,7 +406,7 @@ export default function Blueprint() {
                 "Oct 2022 – now",
                 "Software Engineer, Level 4",
                 "PT Solusi Kode Indonesia",
-                "5+ client projects in banking, payments, education and enterprise. Promoted from Level 3 to 4 within two years. Led the team on a bank rewrite.",
+                "5+ client projects in banking, payments, education and enterprise. Led the team on a bank rewrite.",
               ],
               ["Dec 2025 – Feb 2026", "Freelance full-stack engineer", "", "Travel order system for Indonesia's state-owned electricity company."],
             ].map(([when, h, at, p], i) => (
@@ -427,9 +424,6 @@ export default function Blueprint() {
 
         {/* 05 SKILLS */}
         <section id="skills" data-scene="network">
-          <div className="ghost" data-speed=".12">
-            05
-          </div>
           <div className="col">
             <div className="lbl fd">
               <b>05</b>Skills
@@ -441,10 +435,10 @@ export default function Blueprint() {
           <div className="sk" id="sk">
             {SKILLS.map(([group, items], i) => (
               <div className="sg fd" data-g={i + 1} key={group}>
-                <h4>
+                <h3>
                   <small>0{i + 1}</small>
                   {group}
-                </h4>
+                </h3>
                 <div className="chips">
                   {items.map((s) => (
                     <span key={s}>{s}</span>
@@ -466,28 +460,59 @@ export default function Blueprint() {
             </h2>
             <p className="lead fd">Hiring, or building something that has to work? Tell me about it.</p>
             <button className="mail fd" id="mail" data-c="copy">
-              bandanairmal@gmail.com <small>COPY</small>
+              <span id="mailAddr">bandanairmal@gmail.com</span> <small>COPY</small>
             </button>
             <div className="links fd">
               <a href="https://www.linkedin.com/in/bandanairmal" target="_blank" rel="noopener" data-c="open">
-                LinkedIn ↗
+                LinkedIn <span className="ar" aria-hidden="true">↗</span>
               </a>
               <a href="https://github.com/biairmal" target="_blank" rel="noopener" data-c="open">
-                GitHub ↗
+                GitHub <span className="ar" aria-hidden="true">↗</span>
               </a>
               <a href="mailto:bandanairmal@gmail.com" data-c="write">
-                Write an email ↗
+                Write an email <span className="ar" aria-hidden="true">↗</span>
               </a>
             </div>
           </div>
         </section>
       </main>
-      <footer>
-        <span>Bandana Abdillah · Jakarta · UTC+7</span>
+      <footer className="foot-tb">
+        <dl className="tb">
+          <div>
+            <dt>Local time</dt>
+            <dd>
+              <span id="fclock">--:--</span> <span className="tz">Jakarta · UTC+7</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Contact</dt>
+            <dd>
+              <a href="mailto:bandanairmal@gmail.com" data-c="write">
+                bandanairmal@gmail.com
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt>Elsewhere</dt>
+            <dd className="tb-links">
+              <a href="https://github.com/biairmal" target="_blank" rel="noopener" data-c="open">
+                GitHub <span className="ar" aria-hidden="true">↗</span>
+              </a>
+              <a href="https://www.linkedin.com/in/bandanairmal" target="_blank" rel="noopener" data-c="open">
+                LinkedIn <span className="ar" aria-hidden="true">↗</span>
+              </a>
+            </dd>
+          </div>
+        </dl>
+        <div className="tb-base">
+          <span>© {new Date().getFullYear()} Bandana Irmal Abdillah</span>
+          <span>Planned, built and shipped by hand</span>
+          <a href="#home" data-c="top">
+            Back to top <span className="ar up" aria-hidden="true">↑</span>
+          </a>
+        </div>
       </footer>
-      <div className="toast" id="toast">
-        Email copied
-      </div>
+      <div className="toast" id="toast" role="status" aria-live="polite" />
     </div>
   );
 }
